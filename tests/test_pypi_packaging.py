@@ -1,10 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 import sys
 import tomllib
 from pathlib import Path
 
-import hotspot_editor
+from anna import hotspot_editor
 from anna import resource_root
 
 
@@ -18,8 +20,8 @@ def test_pyproject_declares_version_dependency_modules_and_entry_point() -> None
 
     assert project["version"] == "1.0.1"
     assert project["dependencies"] == ["PySide6==6.11.0"]
-    assert project["gui-scripts"]["anna"] == "hotspot_editor:main"
-    assert "hotspot_editor" in setuptools["py-modules"]
+    assert project["gui-scripts"]["anna"] == "anna.hotspot_editor:main"
+    assert "py-modules" not in setuptools
     assert setuptools["packages"] == ["anna"]
 
 

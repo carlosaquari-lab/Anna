@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 import os
@@ -10,10 +12,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 
-import hotspot_editor
-from hotspot_model import DEFAULT_PROJECT_ID, SCHEMA_VERSION, default_project, videos_from_project_payload
-from research_session import ResearchSessionManager
-from version import APP_VERSION
+from anna import hotspot_editor
+from anna.hotspot_model import DEFAULT_PROJECT_ID, SCHEMA_VERSION, default_project, videos_from_project_payload
+from anna.research_session import ResearchSessionManager
+from anna.version import APP_VERSION
 
 
 def _app() -> QApplication:
@@ -24,8 +26,8 @@ def _isolated_window(monkeypatch, tmp_path: Path, project: Path | None = None):
     monkeypatch.setattr(hotspot_editor, "RESULTS_DIR", tmp_path / "results")
     monkeypatch.setattr(hotspot_editor, "LOG_PATH", tmp_path / "results" / "app_log.jsonl")
     monkeypatch.setattr(hotspot_editor, "USERS_CSV", tmp_path / "anna_data" / "users.csv")
-    monkeypatch.setattr(hotspot_editor, "load_language", lambda _root: "en-US")
-    monkeypatch.setattr(hotspot_editor, "save_language", lambda *_args: None)
+    monkeypatch.setattr(hotspot_editor, "load_language", lambda _root, **_kwargs: "en-US")
+    monkeypatch.setattr(hotspot_editor, "save_language", lambda *_args, **_kwargs: None)
     return hotspot_editor.EditorWindow(project)
 
 
@@ -172,7 +174,7 @@ def test_help_action_opens_packaged_sample_through_normal_loader(monkeypatch, tm
             hotspot_editor.RESOURCE_ROOT
             / "assets/supports/images/support_85c3b242f5bd4db49e9c6d543860c8cc.png"
         ).is_file()
-        spec = (Path(hotspot_editor.__file__).parent / "ANNA.spec").read_text(encoding="utf-8")
+        spec = (Path(hotspot_editor.__file__).parent.parent / "ANNA.spec").read_text(encoding="utf-8")
         assert '("anna/demo_project", "demo_project")' in spec
     finally:
         window.close()

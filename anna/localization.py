@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 import json
@@ -6,7 +8,7 @@ from pathlib import Path
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QAbstractButton, QComboBox, QLabel, QMenu, QWidget
 
-from data_storage import preferences_path
+from .data_storage import preferences_path
 
 PRODUCT_NAME = "ANNA"
 PRODUCT_SUBTITLE = "Interactive Video Activities for AAC"
@@ -348,17 +350,18 @@ def settings_path(root: Path) -> Path:
     return preferences_path(root)
 
 
-def load_language(root: Path) -> str:
+def load_language(root: Path, *, path: Path | None = None) -> str:
     try:
-        payload = json.loads(settings_path(root).read_text(encoding="utf-8"))
+        payload = json.loads((path if path is not None else settings_path(root)).read_text(encoding="utf-8"))
     except (OSError, ValueError, TypeError):
         return set_language(DEFAULT_LANGUAGE)
-    return set_language(payload.get("language"))
+    return set_language(payload.get("language") if isinstance(payload, dict) else None)
 
 
-def save_language(root: Path, language: str) -> None:
+def save_language(root: Path, language: str, *, path: Path | None = None) -> None:
     selected = set_language(language)
-    path = settings_path(root)
+    if path is None:
+        path = settings_path(root)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"language": selected}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 

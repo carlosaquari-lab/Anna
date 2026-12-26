@@ -10,6 +10,9 @@ Python does not need to be installed separately.
 ANNA opens with an empty project. Choose Help > Open sample project to open
 the bundled Washing Hands project.
 
+See ANNA-1.0.1-Windows-Quick-Guide.pdf next to this file for the bilingual
+guide to creating activities, using Washing Hands and exporting sessions.
+
 TROUBLESHOOTING
 
 ANNA does not open
@@ -40,6 +43,10 @@ Extrae el ZIP completo y ejecuta ANNA.exe desde la carpeta extraída
 ANNA-1.0.1-Windows. Mantén juntos los archivos y subcarpetas. No hace falta
 instalar Python por separado. ANNA abre un proyecto vacío. Para abrir Washing
 Hands, elige Ayuda > Abrir proyecto de ejemplo.
+
+Consulta ANNA-1.0.1-Windows-Quick-Guide.pdf, junto a este archivo, para
+ver la guía bilingüe sobre creación de actividades, uso de Washing Hands
+y exportación de sesiones.
 
 SOLUCIÓN DE PROBLEMAS
 

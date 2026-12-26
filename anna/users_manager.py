@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 import csv
@@ -169,7 +171,7 @@ class UsersManager:
         user = self.users[user_id]
         label = f"{user.get('name', '')} — {self.participant_code(user_id)}"
         if include_archived and not self.is_active_user(user_id):
-            from localization import tr
+            from .localization import tr
 
             label = f"{label} {tr('label.archived_suffix')}"
         return label

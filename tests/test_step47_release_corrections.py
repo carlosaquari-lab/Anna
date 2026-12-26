@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -5,10 +7,10 @@ from types import SimpleNamespace
 
 from PySide6.QtWidgets import QApplication
 
-import hotspot_editor
-from hotspot_editor import EditorWindow
-from research_session import ResearchSessionManager
-from users_manager import UsersManager
+from anna import hotspot_editor
+from anna.hotspot_editor import EditorWindow
+from anna.research_session import ResearchSessionManager
+from anna.users_manager import UsersManager
 
 
 def app() -> QApplication:

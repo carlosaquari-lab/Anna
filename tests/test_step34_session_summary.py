@@ -1,9 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 import json
 
-from research_session import ResearchSessionManager
-from research_summary import format_duration, format_research_summary, typology_label
+from anna.research_session import ResearchSessionManager
+from anna.research_summary import format_duration, format_research_summary, typology_label
 
 
 def test_typology_labels_use_current_categories_and_preserve_unknown_codes():

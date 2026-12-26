@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from copy import deepcopy
 import sys
 import types
@@ -28,7 +30,7 @@ sys.modules.setdefault('PySide6', pyside)
 sys.modules.setdefault('PySide6.QtCore', qtcore)
 sys.modules.setdefault('PySide6.QtGui', qtgui)
 
-from hotspot_model import (
+from anna.hotspot_model import (
     SCHEMA_VERSION,
     Hotspot,
     PauseEvent,

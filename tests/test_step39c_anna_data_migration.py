@@ -1,12 +1,14 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 import csv
 import json
 from pathlib import Path
 
-import localization
-from data_storage import ensure_data_directory, preferences_path, users_path
-from users_manager import UsersManager
+from anna import localization
+from anna.data_storage import ensure_data_directory, preferences_path, users_path
+from anna.users_manager import UsersManager
 
 
 USER_HEADER = [

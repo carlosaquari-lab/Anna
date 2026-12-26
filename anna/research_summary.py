@@ -1,10 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 from datetime import datetime
 from typing import Any
 
-from hotspot_model import COMMUNICATION_CATEGORIES, COMMUNICATION_CATEGORY_ALIASES
-from localization import CATALOGS
+from .hotspot_model import COMMUNICATION_CATEGORIES, COMMUNICATION_CATEGORY_ALIASES
+from .localization import CATALOGS
 
 LEGACY_TYPOLOGY_LABELS = {
     "es": {"request": "Petición", "comment": "Comentario", "response": "Respuesta"},

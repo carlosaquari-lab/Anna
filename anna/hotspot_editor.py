@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 
 from __future__ import annotations
 
@@ -24,20 +26,21 @@ except ImportError:  # Qt TextToSpeech puede no estar instalado en todos los ent
     QTextToSpeech = None
 from PySide6.QtWidgets import QApplication, QCheckBox, QColorDialog, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFontComboBox, QFormLayout, QFrame, QGraphicsObject, QGraphicsPixmapItem, QGraphicsScene, QGraphicsView, QHBoxLayout, QHeaderView, QInputDialog, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QSlider, QSpinBox, QStackedWidget, QStyle, QTableWidget, QTableWidgetItem, QTextEdit, QToolButton, QVBoxLayout, QWidget
 
-from temporal_event_engine import PlaybackMode
-from playback_controller import PlaybackController
-from hotspot_model import COMMUNICATION_CATEGORIES, DEFAULT_FILL_OPACITY, DEFAULT_HOTSPOT_COLOR, DEFAULT_PROJECT_ID, FRAME_HEIGHT, FRAME_SIZE, FRAME_WIDTH, HOTSPOT_MESSAGE_MAX_CHARS, HOTSPOT_PALETTE, HOTSPOT_TEXT_BACKGROUND_DEFAULT, HOTSPOT_TEXT_BACKGROUND_OPACITY_DEFAULT, HOTSPOT_TEXT_BOLD_DEFAULT, HOTSPOT_TEXT_UPPERCASE_DEFAULT, HOTSPOT_TEXT_COLOR_DEFAULT, HOTSPOT_TEXT_FONT_FAMILY_DEFAULT, HOTSPOT_TEXT_FONT_SIZE_DEFAULT, History, Hotspot, PAUSE_TOLERANCE_MS, PAUSE_TRIGGER_TOLERANCE_MS, PausePoint, SupportItem, VideoEntry, clamp, clamp_hotspot_message, default_project, default_supports, effective_video_rect, find_or_create_pause, find_pause, first_overlap, message_counter_text, message_strip_geometry, move_pixel_rect, next_temporal_pause, normalize_supports, normalized_to_pixel, opacity_percent_to_alpha, pixel_to_normalized, remove_hotspot_from_pause, resize_pixel_rect, safe_continue_exit_position, serialize_project, validate_audio_asset, validate_category, validate_font_size, validate_hex_color, validate_opacity_percent, validate_project_payload, validate_support_asset, videos_from_project_payload, wrap_long_preview_words
-from research_session import ResearchSessionManager
-from research_export import export_sessions_csv, export_sessions_csv_anonymized
-from research_summary import format_research_summary
-from users_manager import UsersManager
-from localization import DEFAULT_LANGUAGE, LANGUAGE_LABELS, PRODUCT_NAME, PRODUCT_SUBTITLE, PRODUCT_TITLE, current_language, load_language, localize_widget_tree, save_language, set_language, tr
-from data_storage import users_path
-from version import APP_VERSION
-from anna import resource_root
+from .temporal_event_engine import PlaybackMode
+from .playback_controller import PlaybackController
+from .hotspot_model import COMMUNICATION_CATEGORIES, DEFAULT_FILL_OPACITY, DEFAULT_HOTSPOT_COLOR, DEFAULT_PROJECT_ID, FRAME_HEIGHT, FRAME_SIZE, FRAME_WIDTH, HOTSPOT_MESSAGE_MAX_CHARS, HOTSPOT_PALETTE, HOTSPOT_TEXT_BACKGROUND_DEFAULT, HOTSPOT_TEXT_BACKGROUND_OPACITY_DEFAULT, HOTSPOT_TEXT_BOLD_DEFAULT, HOTSPOT_TEXT_UPPERCASE_DEFAULT, HOTSPOT_TEXT_COLOR_DEFAULT, HOTSPOT_TEXT_FONT_FAMILY_DEFAULT, HOTSPOT_TEXT_FONT_SIZE_DEFAULT, History, Hotspot, PAUSE_TOLERANCE_MS, PAUSE_TRIGGER_TOLERANCE_MS, PausePoint, SupportItem, VideoEntry, clamp, clamp_hotspot_message, default_project, default_supports, effective_video_rect, find_or_create_pause, find_pause, first_overlap, message_counter_text, message_strip_geometry, move_pixel_rect, next_temporal_pause, normalize_supports, normalized_to_pixel, opacity_percent_to_alpha, pixel_to_normalized, remove_hotspot_from_pause, resize_pixel_rect, safe_continue_exit_position, serialize_project, validate_audio_asset, validate_category, validate_font_size, validate_hex_color, validate_opacity_percent, validate_project_payload, validate_support_asset, videos_from_project_payload, wrap_long_preview_words
+from .research_session import ResearchSessionManager
+from .research_export import export_sessions_csv, export_sessions_csv_anonymized
+from .research_summary import format_research_summary
+from .users_manager import UsersManager
+from .localization import DEFAULT_LANGUAGE, LANGUAGE_LABELS, PRODUCT_NAME, PRODUCT_SUBTITLE, PRODUCT_TITLE, current_language, load_language, localize_widget_tree, save_language, set_language, tr
+from .data_storage import executable_preferences_path, users_path
+from .version import APP_VERSION
+from . import resource_root
 
-ROOT = Path(__file__).resolve().parent
-SOURCE_CHECKOUT = (ROOT / "ANNA.spec").is_file()
+PACKAGE_ROOT = Path(__file__).resolve().parent
+SOURCE_CHECKOUT = (PACKAGE_ROOT.parent / "ANNA.spec").is_file()
+ROOT = PACKAGE_ROOT.parent if SOURCE_CHECKOUT else PACKAGE_ROOT
 
 
 def windows_application_data_root() -> Path:
@@ -59,6 +62,14 @@ def application_data_root() -> Path:
 USER_ROOT = application_data_root()
 RESOURCE_ROOT = ROOT if getattr(sys, "frozen", False) else resource_root()
 SETTINGS_ROOT = ROOT if getattr(sys, "frozen", False) or SOURCE_CHECKOUT else USER_ROOT
+
+
+def frozen_preferences_path() -> Path | None:
+    if sys.platform == "win32" and getattr(sys, "frozen", False):
+        return executable_preferences_path(USER_ROOT, ROOT)
+    return None
+
+
 RESULTS_DIR = USER_ROOT / "results"
 USERS_CSV = users_path(USER_ROOT)
 LOG_PATH = RESULTS_DIR / "editor_hotspots_log.jsonl"
@@ -1259,7 +1270,8 @@ class EditorWindow(QMainWindow):
         self.research = ResearchSessionManager(RESULTS_DIR / "sessions")
         self.users_manager = UsersManager(USERS_CSV, include_demo_on_first_use=True)
         self._research_completed_videos: set[str] = set()
-        self.language = load_language(SETTINGS_ROOT)
+        self.preferences_file = frozen_preferences_path()
+        self.language = load_language(SETTINGS_ROOT, path=self.preferences_file)
         self.setWindowTitle(PRODUCT_TITLE)
         self.make_menu()
         self.scene = QGraphicsScene(0, 0, FRAME_WIDTH, FRAME_HEIGHT, self)
@@ -1634,7 +1646,7 @@ class EditorWindow(QMainWindow):
 
     def change_language(self, language: str) -> None:
         self.language = set_language(language)
-        save_language(SETTINGS_ROOT, self.language)
+        save_language(SETTINGS_ROOT, self.language, path=self.preferences_file)
         self.configure_tts_locale()
         self.retranslate_ui()
 
@@ -2088,11 +2100,18 @@ class EditorWindow(QMainWindow):
     def sync_current_video(self) -> None:
         self.current_video().pauses = self.pauses
 
-    def resolved_video_path(self, video: VideoEntry) -> Path:
+    def resolved_video_path(self, video: VideoEntry, project_dir: Path | None = None) -> Path:
         source_path = Path(video.source)
-        if not source_path.is_absolute():
-            source_path = (RESOURCE_ROOT / source_path).resolve()
-        return source_path
+        if source_path.is_absolute():
+            return source_path
+        legacy_path = (RESOURCE_ROOT / source_path).resolve()
+        if project_dir is None:
+            return legacy_path
+        project_path = (project_dir / source_path).resolve()
+        # Older projects, including Washing Hands, used resource-relative paths.
+        if not project_path.is_file() and legacy_path.is_file():
+            return legacy_path
+        return project_path
 
     def request_video_thumbnail(self, video: VideoEntry) -> None:
         if video.video_id in self.video_thumbnails or video.video_id in self.thumbnail_requests:
@@ -4707,7 +4726,7 @@ class EditorWindow(QMainWindow):
         self.timeline.set_pauses(self.pauses, self.selected_pause_ms)
         self.logger.write(event, selected_pause_ms=self.selected_pause_ms)
 
-    def restore_snapshot(self, payload: dict) -> None:
+    def restore_snapshot(self, payload: dict, project_dir: Path | None = None) -> None:
         self.hotspot_audio_player.stop()
         if self.support_tts is not None:
             self.support_tts.stop()
@@ -4724,6 +4743,11 @@ class EditorWindow(QMainWindow):
             self.scene.removeItem(item)
         self.items.clear()
         self.videos = videos_from_project_payload(payload)
+        if project_dir is not None:
+            # Keep history and playback independent of subsequent Save As operations.
+            for video in self.videos:
+                if video.source:
+                    video.source = str(self.resolved_video_path(video, project_dir))
         self.current_video_index = int(payload.get("current_video_index", 0))
         self.current_video_index = max(0, min(self.current_video_index, len(self.videos) - 1))
         self.pauses = self.current_video().pauses
@@ -4779,7 +4803,18 @@ class EditorWindow(QMainWindow):
             if not selected:
                 return
             path = Path(selected)
-        path.write_text(json.dumps(self.snapshot(), ensure_ascii=False, indent=2), encoding="utf-8")
+        payload = self.snapshot()
+        project_dir = path.parent.resolve()
+        for entry, video in zip(payload["videos"], self.videos):
+            if video.source:
+                source = self.resolved_video_path(video)
+                try:
+                    entry["source"] = Path(os.path.relpath(source, project_dir)).as_posix()
+                except ValueError:
+                    # Windows cannot express a relative path across drives.
+                    entry["source"] = str(source)
+        payload["video"]["source"] = payload["videos"][payload["current_video_index"]]["source"]
+        path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
         self.project_path = path
         self.logger.write("json_saved", filename=path.name)
 
@@ -4804,7 +4839,7 @@ class EditorWindow(QMainWindow):
             return
         try:
             payload = json.loads(path.read_text(encoding="utf-8"))
-            self.restore_snapshot(payload)
+            self.restore_snapshot(payload, project_dir=path.parent.resolve())
             self.project_path = path
             self.history.push(self.snapshot())
             self.logger.write("json_loaded", filename=path.name)

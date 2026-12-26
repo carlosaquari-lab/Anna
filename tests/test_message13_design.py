@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 import os
@@ -9,8 +11,8 @@ from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QColor, QPixmap
 from PySide6.QtWidgets import QApplication
 
-import hotspot_editor
-import hotspot_model
+from anna import hotspot_editor
+from anna import hotspot_model
 
 
 EXPECTED_CATEGORIES = [

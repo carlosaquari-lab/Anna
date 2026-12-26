@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 import csv
@@ -118,6 +120,24 @@ def ensure_data_directory(
 
 def preferences_path(root: Path) -> Path:
     return ensure_data_directory(root) / PREFERENCES_FILENAME
+
+
+def executable_preferences_path(user_root: Path, legacy_root: Path) -> Path:
+    """Locate Windows executable preferences and recover a valid older file."""
+    destination = user_root / PREFERENCES_FILENAME
+    if destination.exists():
+        return destination
+    canonical = legacy_root / DATA_DIR_NAME
+    legacy_dirs = (canonical,) if canonical.exists() else tuple(
+        legacy_root / name for name in LEGACY_DATA_DIR_NAMES
+    )
+    for directory in legacy_dirs:
+        source = directory / PREFERENCES_FILENAME
+        if _valid_preferences(source):
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            _copy_without_overwrite(source, destination)
+            break
+    return destination
 
 
 def users_path(root: Path) -> Path:

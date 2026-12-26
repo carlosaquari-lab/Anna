@@ -1,10 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 import csv
 import json
 
-from research_export import export_sessions_csv
-from research_session import ResearchSessionManager
+from anna.research_export import export_sessions_csv
+from anna.research_session import ResearchSessionManager
 
 
 def _load_events(session_dir):

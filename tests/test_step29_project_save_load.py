@@ -1,15 +1,19 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
+import pytest
 from PySide6.QtCore import QUrl
-from PySide6.QtWidgets import QApplication, QLabel, QToolButton
+from PySide6.QtWidgets import QApplication, QFileDialog, QLabel, QToolButton
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from hotspot_editor import EditorWindow  # noqa: E402
-from hotspot_model import (  # noqa: E402
+from anna.hotspot_editor import RESOURCE_ROOT, EditorWindow  # noqa: E402
+from anna.hotspot_model import (  # noqa: E402
     Hotspot,
     PausePoint,
     SupportItem,
@@ -18,11 +22,64 @@ from hotspot_model import (  # noqa: E402
     serialize_project,
     videos_from_project_payload,
 )
-from temporal_event_engine import PlaybackMode  # noqa: E402
+from anna.temporal_event_engine import PlaybackMode  # noqa: E402
 
 
 def _app() -> QApplication:
     return QApplication.instance() or QApplication(["test-step29-project-save-load"])
+
+
+def test_moved_project_and_save_as_keep_video_targets(monkeypatch, tmp_path):
+    original = tmp_path / "original"
+    (original / "media").mkdir(parents=True)
+    (original / "media" / "clip.mp4").touch()
+    external = tmp_path / "external.mp4"
+    external.touch()
+    videos = [
+        VideoEntry("local", "Local", "media/clip.mp4", []),
+        VideoEntry("external", "External", str(external), []),
+    ]
+    payload = serialize_project(default_project(), [], videos=videos)
+    (original / "project.json").write_text(json.dumps(payload), encoding="utf-8")
+    moved = original.rename(tmp_path / "moved")
+    destination = tmp_path / "exports" / "renamed.json"
+    destination.parent.mkdir()
+    app = _app()
+    window = EditorWindow()
+    sources = []
+    try:
+        monkeypatch.setattr(window.player, "setSource", lambda url: sources.append(url.toLocalFile()))
+        monkeypatch.setattr(window, "request_video_thumbnail", lambda _video: None)
+        monkeypatch.setattr(window, "prime_current_video_frame", lambda: None)
+        monkeypatch.setattr(window, "show_detailed_error", lambda *args: pytest.fail(str(args[-1])))
+        window.load_json(moved / "project.json")
+        clip = moved / "media" / "clip.mp4"
+        assert Path(sources[-1]) == clip
+        assert window.resolved_video_path(window.videos[1]) == external
+
+        monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(destination), ""))
+        window.save_json(force_dialog=True)
+        saved = json.loads(destination.read_text(encoding="utf-8"))
+        assert saved["video"]["source"] == saved["videos"][0]["source"] == "../moved/media/clip.mp4"
+        assert saved["videos"][1]["source"] == "../external.mp4"
+        window.load_json(destination)
+        assert Path(sources[-1]) == clip
+        assert window.resolved_video_path(window.videos[1]) == external
+
+        legacy = moved / "legacy.json"
+        legacy_payload = default_project()
+        legacy_payload.pop("videos", None)
+        legacy_payload["video"]["source"] = "media/clip.mp4"
+        legacy.write_text(json.dumps(legacy_payload), encoding="utf-8")
+        window.load_json(legacy)
+        assert Path(sources[-1]) == clip
+
+        window.load_json(RESOURCE_ROOT / "demo_project" / "washing_hands.json")
+        assert all(window.resolved_video_path(video).is_file() for video in window.videos)
+        assert Path(sources[-1]).parent == RESOURCE_ROOT / "demo_project" / "videos"
+    finally:
+        window.close()
+        app.processEvents()
 
 
 def test_project_payload_round_trips_complete_pause_content_and_load_clears_transient_state(monkeypatch) -> None:
@@ -154,7 +211,7 @@ def test_project_payload_round_trips_complete_pause_content_and_load_clears_tran
         project_path = Path("project.json")
         window.project_path = project_path
         monkeypatch.setattr(Path, "write_text", lambda self, *_args, **_kwargs: saved_to.append(self) or 0)
-        monkeypatch.setattr("hotspot_editor.QFileDialog.getSaveFileName", lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError("Guardar no debe abrir dialogo si ya hay ruta")))
+        monkeypatch.setattr("anna.hotspot_editor.QFileDialog.getSaveFileName", lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError("Guardar no debe abrir dialogo si ya hay ruta")))
 
         window.save_json()
 

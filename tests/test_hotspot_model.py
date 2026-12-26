@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 import copy
@@ -8,7 +10,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from hotspot_model import (  # noqa: E402
+from anna.hotspot_model import (  # noqa: E402
     COMMUNICATION_CATEGORIES,
     DEFAULT_FILL_OPACITY,
     HOTSPOT_PALETTE,

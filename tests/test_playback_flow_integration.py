@@ -1,8 +1,10 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 
 from __future__ import annotations
 from dataclasses import dataclass, field
-from playback_controller import PlaybackController
-from temporal_event_engine import PlaybackMode
+from anna.playback_controller import PlaybackController
+from anna.temporal_event_engine import PlaybackMode
 
 @dataclass
 class Event:

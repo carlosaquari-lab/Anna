@@ -1,8 +1,10 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Installed resources and launcher support for ANNA."""
 
 from pathlib import Path
 
-from version import APP_VERSION
+from .version import APP_VERSION
 
 __version__ = APP_VERSION
 

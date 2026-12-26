@@ -1,8 +1,10 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 import inspect
 
 from PySide6.QtWidgets import QApplication, QPushButton
 
-from hotspot_editor import EditorWindow, format_time, parse_segment_time
+from anna.hotspot_editor import EditorWindow, format_time, parse_segment_time
 
 
 def app() -> QApplication:
