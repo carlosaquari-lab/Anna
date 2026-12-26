@@ -45,16 +45,17 @@ def _menu_titles(window):
 
 
 @pytest.mark.parametrize(
-    ("legacy_contents", "local_language", "expected_language"),
+    ("legacy_contents", "local_contents", "expected_language"),
     [
         (None, None, "en-US"),
         ('{"language": "es"}', None, "es"),
-        ('{"language": "es"}', "en-US", "en-US"),
+        ('{"language": "es"}', '{"language": "en-US"}', "en-US"),
+        ('{"language": "es"}', "invalid JSON", "es"),
         ('{"language": "unsupported"}', None, "en-US"),
         ("invalid JSON", None, "en-US"),
     ],
 )
-def test_frozen_windows_preferences(monkeypatch, tmp_path, legacy_contents, local_language, expected_language):
+def test_frozen_windows_preferences(monkeypatch, tmp_path, legacy_contents, local_contents, expected_language):
     _app()
     legacy_root = tmp_path / "executable"
     legacy_file = legacy_root / "anna_data" / "preferences.json"
@@ -64,19 +65,20 @@ def test_frozen_windows_preferences(monkeypatch, tmp_path, legacy_contents, loca
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "local"))
     user_root = hotspot_editor.application_data_root()
-    monkeypatch.setattr(hotspot_editor, "ROOT", legacy_root)
+    monkeypatch.setattr(sys, "executable", str(legacy_root / "ANNA.exe"))
+    monkeypatch.setattr(hotspot_editor, "ROOT", legacy_root / "internal" / "anna")
     monkeypatch.setattr(hotspot_editor, "USER_ROOT", user_root)
     monkeypatch.setattr(hotspot_editor, "RESULTS_DIR", user_root / "results")
     monkeypatch.setattr(hotspot_editor, "LOG_PATH", user_root / "results" / "events.jsonl")
     monkeypatch.setattr(hotspot_editor, "USERS_CSV", user_root / "anna_data" / "users.csv")
     local_file = tmp_path / "local" / "ANNA" / "preferences.json"
-    if local_language is not None:
-        local_file.write_text(json.dumps({"language": local_language}), encoding="utf-8")
+    if local_contents is not None:
+        local_file.write_text(local_contents, encoding="utf-8")
 
     window = hotspot_editor.EditorWindow()
     try:
         assert window.language == expected_language
-        if local_language is not None or expected_language == "es":
+        if local_contents is not None or expected_language == "es":
             assert json.loads(local_file.read_text(encoding="utf-8"))["language"] == expected_language
         else:
             assert not local_file.exists()

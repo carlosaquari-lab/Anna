@@ -60,13 +60,13 @@ def application_data_root() -> Path:
 
 
 USER_ROOT = application_data_root()
-RESOURCE_ROOT = ROOT if getattr(sys, "frozen", False) else resource_root()
-SETTINGS_ROOT = ROOT if getattr(sys, "frozen", False) or SOURCE_CHECKOUT else USER_ROOT
+RESOURCE_ROOT = Path(sys._MEIPASS) if getattr(sys, "frozen", False) else resource_root()
+SETTINGS_ROOT = ROOT if SOURCE_CHECKOUT else USER_ROOT
 
 
 def frozen_preferences_path() -> Path | None:
     if sys.platform == "win32" and getattr(sys, "frozen", False):
-        return executable_preferences_path(USER_ROOT, ROOT)
+        return executable_preferences_path(USER_ROOT, Path(sys.executable).parent)
     return None
 
 

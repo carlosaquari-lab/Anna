@@ -69,6 +69,16 @@ def _copy_without_overwrite(source: Path, destination: Path) -> bool:
             pass
 
 
+def _recover_preferences(source: Path, destination: Path) -> None:
+    temporary = destination.with_name(f".{destination.name}.migration-{uuid.uuid4().hex}.tmp")
+    try:
+        shutil.copyfile(source, temporary)
+        if not _valid_preferences(destination):
+            os.replace(temporary, destination)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def ensure_data_directory(
     root: Path,
     *,
@@ -125,7 +135,7 @@ def preferences_path(root: Path) -> Path:
 def executable_preferences_path(user_root: Path, legacy_root: Path) -> Path:
     """Locate Windows executable preferences and recover a valid older file."""
     destination = user_root / PREFERENCES_FILENAME
-    if destination.exists():
+    if _valid_preferences(destination):
         return destination
     canonical = legacy_root / DATA_DIR_NAME
     legacy_dirs = (canonical,) if canonical.exists() else tuple(
@@ -135,7 +145,7 @@ def executable_preferences_path(user_root: Path, legacy_root: Path) -> Path:
         source = directory / PREFERENCES_FILENAME
         if _valid_preferences(source):
             destination.parent.mkdir(parents=True, exist_ok=True)
-            _copy_without_overwrite(source, destination)
+            _recover_preferences(source, destination)
             break
     return destination
 

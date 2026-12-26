@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -29,7 +30,8 @@ def _app() -> QApplication:
     return QApplication.instance() or QApplication(["test-step29-project-save-load"])
 
 
-def test_moved_project_and_save_as_keep_video_targets(monkeypatch, tmp_path):
+@pytest.mark.parametrize("different_drive", [False, True])
+def test_moved_project_and_save_as_keep_video_targets(monkeypatch, tmp_path, different_drive):
     original = tmp_path / "original"
     (original / "media").mkdir(parents=True)
     (original / "media" / "clip.mp4").touch()
@@ -58,10 +60,19 @@ def test_moved_project_and_save_as_keep_video_targets(monkeypatch, tmp_path):
         assert window.resolved_video_path(window.videos[1]) == external
 
         monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(destination), ""))
+        if different_drive:
+            original_relpath = os.path.relpath
+
+            def relpath(source, start):
+                if Path(source) == external:
+                    raise ValueError("path and start are on different drives")
+                return original_relpath(source, start)
+
+            monkeypatch.setattr(os.path, "relpath", relpath)
         window.save_json(force_dialog=True)
         saved = json.loads(destination.read_text(encoding="utf-8"))
         assert saved["video"]["source"] == saved["videos"][0]["source"] == "../moved/media/clip.mp4"
-        assert saved["videos"][1]["source"] == "../external.mp4"
+        assert saved["videos"][1]["source"] == (str(external) if different_drive else "../external.mp4")
         window.load_json(destination)
         assert Path(sources[-1]) == clip
         assert window.resolved_video_path(window.videos[1]) == external
