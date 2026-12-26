@@ -3,18 +3,12 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
+from hotspot_model import COMMUNICATION_CATEGORIES, COMMUNICATION_CATEGORY_ALIASES
+from localization import CATALOGS
 
-COMMUNICATION_LABELS = {
-    "request": "Petición",
-    "comment": "Comentario",
-    "response": "Respuesta",
-    "social": "Social",
-    "noun": "Nombre",
-    "verb": "Verbo",
-    "adjective": "Adjetivo",
-    "unspecified": "No especificado",
-    "Sin categoría": "No especificado",
-    "Sin categoria": "No especificado",
+LEGACY_TYPOLOGY_LABELS = {
+    "es": {"request": "Petición", "comment": "Comentario", "response": "Respuesta"},
+    "en-US": {"request": "Request", "comment": "Comment", "response": "Response"},
 }
 
 
@@ -67,10 +61,10 @@ def format_duration(ms: Any) -> str:
     return " ".join(parts)
 
 
-def format_date(value_: Any) -> str:
+def format_date(value_: Any, missing: str = "No disponible") -> str:
     text = str(value_ or "").strip()
     if not text:
-        return "No disponible"
+        return missing
     try:
         parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
     except ValueError:
@@ -78,9 +72,16 @@ def format_date(value_: Any) -> str:
     return parsed.strftime("%d/%m/%Y")
 
 
-def typology_label(code: Any) -> str:
-    text = str(code or "unspecified").strip()
-    return COMMUNICATION_LABELS.get(text, text or "No especificado")
+def typology_label(code: Any, language: str = "es") -> str:
+    text = str(code or "").strip() or "unspecified"
+    aliases = {
+        "verb": "verb_action", "social": "social_expression",
+        "Sin categoría": "unspecified", "Sin categoria": "unspecified",
+    }
+    key = COMMUNICATION_CATEGORY_ALIASES.get(text, aliases.get(text, text))
+    if key in COMMUNICATION_CATEGORIES:
+        return CATALOGS[language][f"category.{key}"]
+    return LEGACY_TYPOLOGY_LABELS[language].get(key, key)
 
 
 def clean_text(value_: Any, fallback: str) -> str:
@@ -149,6 +150,22 @@ def activity_title(row: dict[str, Any], fallback: str, duplicate_keys: set[tuple
 def _en_count(value: int, singular: str, plural: str | None = None) -> str:
     return f"{value} {singular if value == 1 else (plural or singular + 's')}"
 
+def navigation_details(summary: dict[str, Any], language: str) -> list[str]:
+    labels = (
+        ("video_changes", "Video changes", "Cambios de vídeo"),
+        ("backward_seeks", "Backward seeks", "Retrocesos temporales"),
+        ("forward_seeks", "Forward seeks", "Avances temporales"),
+        ("go_to_start_seeks", "Go to start presses", "Uso de Ir al inicio"),
+        ("manual_seeks", "Manual seeks", "Desplazamientos manuales"),
+    )
+    lines = []
+    for key, english, spanish in labels:
+        count = int_value(summary, key)
+        if count:
+            label = english if language == "en-US" else spanish
+            lines.append(f"{label}: {count}")
+    return lines
+
 
 def _format_research_summary_en(summary: dict[str, Any]) -> str:
     if not summary:
@@ -165,7 +182,7 @@ def _format_research_summary_en(summary: dict[str, Any]) -> str:
     lines = [
         "SESSION SUMMARY", "",
         f"Participant: {participant}",
-        f"Date: {format_date(summary.get('started_at'))}",
+        f"Date: {format_date(summary.get('started_at'), 'Not available')}",
         f"Duration: {format_duration(summary.get('duration_ms'))}",
         f"Videos used: {_en_count(video_count(summary), 'video')}",
         f"Pauses presented: {_en_count(pauses, 'pause') if pauses else 'None'}",
@@ -181,7 +198,8 @@ def _format_research_summary_en(summary: dict[str, Any]) -> str:
     ]
     for row in hotspot_activity:
         label = clean_text(row.get("text") or row.get("hotspot_text") or row.get("hotspot_id"), "Hotspot")
-        lines.extend(["", str(label), f"  Activations: {_en_count(int(row.get('count', 0) or 0), 'activation')}"])
+        category = typology_label(row.get("typology") or row.get("category"), "en-US")
+        lines.extend(["", str(label), f"  Typology: {category}", f"  Activations: {_en_count(int(row.get('count', 0) or 0), 'activation')}"])
     lines.extend([
         "", "SUPPORTS", "",
         f"Supports presented: {_en_count(int_value(summary, 'supports_available'), 'support')}",
@@ -190,6 +208,13 @@ def _format_research_summary_en(summary: dict[str, Any]) -> str:
     for row in support_activity:
         label = clean_text(row.get("text") or row.get("support_text") or row.get("support_id"), "Support")
         lines.extend(["", str(label), f"  Activations: {_en_count(int(row.get('count', 0) or 0), 'activation')}"])
+        usage = []
+        for key, source in (("audio_played_count", "audio"), ("tts_played_count", "TTS")):
+            count = int_value(row, key)
+            if count:
+                usage.append(f"{source} {_en_count(count, 'time')}")
+        if usage:
+            lines.append(f"  Usage: {', '.join(usage)}")
     per_video = [row for row in summary.get("per_video", []) or [] if isinstance(row, dict)]
     if per_video:
         lines.extend(["", "BREAKDOWN BY VIDEO"])
@@ -206,6 +231,9 @@ def _format_research_summary_en(summary: dict[str, Any]) -> str:
                 f"  Appropriate responses: {int(row.get('response_marked_adequate', 0) or 0)}",
                 f"  To review: {int(row.get('review_marked', 0) or 0)}",
             ])
+    technical_lines = navigation_details(summary, "en-US")
+    if technical_lines:
+        lines.extend(["", "TECHNICAL DETAILS", "", *technical_lines])
     return "\n".join(lines)
 
 
@@ -321,22 +349,7 @@ def format_research_summary(summary: dict[str, Any], language: str = "es") -> st
                 f"  Para revisar: {int(row.get('review_marked', 0) or 0)}",
             ])
 
-    technical_lines = []
-    video_changes = int_value(summary, "video_changes")
-    backward = int_value(summary, "backward_seeks")
-    forward = int_value(summary, "forward_seeks")
-    go_to_start = int_value(summary, "go_to_start_seeks")
-    manual = int_value(summary, "manual_seeks")
-    if video_changes:
-        technical_lines.append(f"Cambios de vídeo: {video_changes}")
-    if backward:
-        technical_lines.append(f"Retrocesos temporales: {backward}")
-    if forward:
-        technical_lines.append(f"Avances temporales: {forward}")
-    if go_to_start:
-        technical_lines.append(f"Uso de Inicio: {go_to_start}")
-    if manual:
-        technical_lines.append(f"Seeks manuales: {manual}")
+    technical_lines = navigation_details(summary, "es")
     if technical_lines:
         lines.extend(["", "DETALLES TÉCNICOS", "", *technical_lines])
 

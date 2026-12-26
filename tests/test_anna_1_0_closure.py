@@ -30,7 +30,7 @@ def _isolated_window(monkeypatch, tmp_path: Path, project: Path | None = None):
 
 
 def test_application_and_schema_versions_are_independent() -> None:
-    assert APP_VERSION == "1.0.0"
+    assert APP_VERSION == "1.0.1"
     assert SCHEMA_VERSION == "0.4.0-pause-event"
     assert ResearchSessionManager.SCHEMA_VERSION == 2
 
@@ -88,7 +88,7 @@ def test_about_help_menu_and_neutral_save_name(monkeypatch, tmp_path: Path) -> N
         window.show_about_anna()
         assert messages[-1][1] == (
             "ANNA — Interactive Video Activities for AAC\n"
-            "Version 1.0.0\n\n"
+            "Version 1.0.1\n\n"
             "Interactive video activity editor for AAC.\n\n"
             "Copyright © 2026 Carlos Máñez-Carvajal\n"
             "License: GPL-3.0-or-later"
@@ -105,7 +105,7 @@ def test_about_help_menu_and_neutral_save_name(monkeypatch, tmp_path: Path) -> N
         window.show_about_anna()
         assert messages[-1][1] == (
             "ANNA — Interactive Video Activities for AAC\n"
-            "Versión 1.0.0\n\n"
+            "Versión 1.0.1\n\n"
             "Editor de actividades de vídeo interactivo para CAA.\n\n"
             "Copyright © 2026 Carlos Máñez-Carvajal\n"
             "Licencia: GPL-3.0-or-later"

@@ -1,33 +1,33 @@
-﻿# Comandos técnicos reproducibles
+# Reproducible technical commands
 
-## Intérprete recomendado
+## Recommended interpreter
 
-ANNA — Interactive Video Activities for AAC debe ejecutarse y verificarse con Python 3.12 mediante el lanzador de Windows:
+ANNA — Interactive Video Activities for AAC must be run and verified with Python 3.12 through the Windows launcher:
 
 ```powershell
 py -3.12 hotspot_editor.py
 ```
 
-## Pruebas
+## Tests
 
 ```powershell
 py -3.12 -m pytest
 ```
 
-## Dependencias
+## Dependencies
 
-Dependencias de ejecución:
+Runtime dependencies:
 
 ```powershell
 py -3.12 -m pip install -r requirements.txt
 ```
 
-Dependencias de desarrollo y pruebas:
+Development and test dependencies:
 
 ```powershell
 py -3.12 -m pip install -r requirements-dev.txt
 ```
 
-## Nota de entorno
+## Environment note
 
-Si `py -3.12` no aparece en `py -0p`, instala o registra Python 3.12 antes de ejecutar ANNA o la suite Qt. No uses el Python 3.9 de Visual Studio como entorno de referencia para este proyecto.
+If `py -3.12` does not appear in `py -0p`, install or register Python 3.12 before running ANNA or the Qt test suite. Do not use the Visual Studio Python 3.9 installation as the reference environment for this project.

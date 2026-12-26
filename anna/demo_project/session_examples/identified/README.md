@@ -1,5 +1,7 @@
-# Sesión identificada
+# Identified Washing Hands session example
 
-Carpeta reservada para guardar una sesión identificada generada manualmente desde ANNA.
+**Demo Participant** is a fictional participant. All five files describe the same completed Washing Hands session (`20261226_003328_570553_d4ba52a1`).
 
-Acción pendiente: crear o seleccionar `Participante demo`, activar Investigación, reproducir el proyecto y finalizar la sesión para que ANNA cree el registro real.
+At 00:15 in Video 1, ANNA presented an interactive pause. The participant activated the **WASHING HANDS** hotspot, selected the **SOAP** support, and pressed **Continue**.
+
+The session records are `session.json`, `events.jsonl`, and `summary.json`. The two exports, `events.csv` and `session_summaries.csv`, contain only this session.

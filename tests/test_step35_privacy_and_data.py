@@ -190,11 +190,11 @@ def test_data_privacy_document_is_present_and_excludes_clinical_data():
     root = Path(__file__).resolve().parents[1]
     text = (root / "DATA_PRIVACY.md").read_text(encoding="utf-8")
 
-    assert "Proyecto" in text
-    assert "Participantes" in text
-    assert "Sesiones" in text
-    assert "Exportaciones" in text
-    assert "anonimizada" in text
-    assert "diagnóstico" in text
-    assert "dirección" in text
+    assert "## Project" in text
+    assert "## Participants" in text
+    assert "## Sessions" in text
+    assert "## Exports" in text
+    assert "anonymized" in text
+    assert "diagnosis" in text
+    assert "address" in text
     assert_no_absolute_paths(text)

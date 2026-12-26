@@ -3,7 +3,21 @@ from __future__ import annotations
 import json
 
 from research_session import ResearchSessionManager
-from research_summary import format_duration, format_research_summary
+from research_summary import format_duration, format_research_summary, typology_label
+
+
+def test_typology_labels_use_current_categories_and_preserve_unknown_codes():
+    for code, english, spanish in (
+        ("proper_person", "Person / proper name", "Persona / nombre propio"),
+        ("noun_object", "Noun / object", "Sustantivo / objeto"),
+        ("noun", "Noun / object", "Sustantivo / objeto"),
+        ("verb", "Verb / action", "Verbo / acción"),
+        ("Descriptor", "Adjective", "Adjetivo"),
+        ("request", "Request", "Petición"),
+        ("custom_code", "custom_code", "custom_code"),
+    ):
+        assert typology_label(code, "en-US") == english
+        assert typology_label(code, "es") == spanish
 
 
 def test_session_summary_prioritizes_professional_information_and_relegates_navigation():
@@ -98,7 +112,7 @@ def test_session_summary_prioritizes_professional_information_and_relegates_navi
     assert "Apoyos: 0 apoyos presentados, 0 activados" in text
     assert "Cambios de vídeo: 1" in text
     assert "Retrocesos temporales: 1" in text
-    assert "Uso de Inicio: 1" in text
+    assert "Uso de Ir al inicio: 1" in text
     assert "Navegaciones hacia atrás" not in text
     assert "Tipo: participant" not in text
     assert "Estado: active" not in text

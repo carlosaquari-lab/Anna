@@ -16,13 +16,9 @@ The videos may be shared and adapted in accordance with the terms of the CC BY 4
 
 ## Support image
 
-The soap image used as a visual support in the Washing Hands demonstration project was generated using OpenAI image generation specifically for ANNA.
+**SOAP support image.** Generated with OpenAI using a frame from Video 1 of the *Washing Hands* demonstration project (00:07.267) as the visual basis. Made available under CC BY 4.0 to the extent that applicable rights are held by the ANNA author.
 
-Provenance: AI-generated image created using OpenAI image generation  
-Use: ANNA 1.0.0 demonstration materials  
-Rights statement: distributed as part of the ANNA demonstration materials
-
-The image is not presented as an original photograph created by the ANNA authors. Its AI-generated origin is explicitly documented here and in `RESOURCE_INVENTORY.md`.
+Source-tree path: `anna/assets/supports/images/support_85c3b242f5bd4db49e9c6d543860c8cc.png`.
 
 ## External resources
 

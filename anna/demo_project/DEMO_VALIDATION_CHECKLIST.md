@@ -1,6 +1,6 @@
 # Manual validation checklist
 
-- Start ANNA 1.0.0.
+- Start ANNA 1.0.1.
 - Open `washing_hands.json` from the `demo_project` folder.
 - Confirm that the two included videos load correctly.
 - Play the first video and confirm that the configured timed pause is presented.

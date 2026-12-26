@@ -16,7 +16,7 @@ def test_pyproject_declares_version_dependency_modules_and_entry_point() -> None
     project = metadata["project"]
     setuptools = metadata["tool"]["setuptools"]
 
-    assert project["version"] == "1.0.0"
+    assert project["version"] == "1.0.1"
     assert project["dependencies"] == ["PySide6==6.11.0"]
     assert project["gui-scripts"]["anna"] == "hotspot_editor:main"
     assert "hotspot_editor" in setuptools["py-modules"]
