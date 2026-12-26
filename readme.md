@@ -97,19 +97,23 @@ These terms apply only to the corresponding demonstration resources and do not r
 
 ## Troubleshooting
 
-**What should I do if ANNA does not open?** For the Windows ZIP, check that you extracted the entire archive. If you extracted only `ANNA.exe`, extract the full ZIP and run the executable from the extracted folder. For PyPI, run `py -3.12 --version`. If Python 3.12 is available, check the installation with `py -3.12 -m pip show anna-aac`. If ANNA is missing, follow the PyPI installation steps above. Then run `py -3.12 -m anna`. If startup still fails, report the installation method and any error shown.
+**How do I start ANNA, and what if it does not open?** For the Windows ZIP, extract the entire archive and run `ANNA.exe` from the extracted `ANNA-1.0.1-Windows` folder. Keep its files and subfolders together. For PyPI, follow [Installing from PyPI](#installing-from-pypi) with Python 3.12. Use `py -3.12 -m pip show anna-aac` to check that this interpreter can see the installation, then run `py -3.12 -m anna`. If you installed into a virtual environment, use that environment's `python.exe` for both `-m pip` and `-m anna`. If startup still fails, report the installation method and the error shown.
 
 **What if the sample video plays but my video does not?** Open **Help → Open sample project** and click **Play** to compare. If the sample plays, check that your original video is still where the project expects it. If you moved it, restore it to that location and reopen the project. If the file is in place and the problem persists, report whether the sample plays and what happens with your file.
 
 **What if I can see the video but cannot hear it?** Check whether the player is paused and **Continue** is enabled. If so, click **Continue** and check the sound while the video is moving. Compare with the sample project. If the sample has sound, check whether your video has sound in another player. If neither video has sound in ANNA, report that result and whether the same files have sound elsewhere.
 
+**Which video format should I try first?** Start with MP4 containing H.264 video and AAC-LC audio. Playback with sound in `ANNA.exe` was verified for the bundled Washing Hands project and for `sample_anna_ok.mp4`, imported into a new project. These results apply to the files tested.
+
 ## Solución de problemas
 
-**¿Qué hago si ANNA no se abre?** Si usas el ZIP de Windows, comprueba que extrajiste el archivo completo. Si solo extrajiste `ANNA.exe`, descomprime todo el ZIP y ejecuta ANNA desde la carpeta extraída. Si instalaste desde PyPI, ejecuta `py -3.12 --version`. Si Python 3.12 está disponible, comprueba la instalación con `py -3.12 -m pip show anna-aac`. Si falta ANNA, sigue los pasos de instalación desde PyPI de arriba. Después ejecuta `py -3.12 -m anna`. Si sigue sin abrirse, indica cómo lo instalaste y qué error aparece.
+**¿Cómo inicio ANNA y qué hago si no se abre?** Si usas el ZIP de Windows, extráelo completo y ejecuta `ANNA.exe` desde la carpeta extraída `ANNA-1.0.1-Windows`. Mantén juntos sus archivos y subcarpetas. Para PyPI, sigue los [pasos de instalación](#installing-from-pypi) con Python 3.12. Usa `py -3.12 -m pip show anna-aac` para comprobar que ese intérprete ve la instalación y ejecuta `py -3.12 -m anna`. Si instalaste ANNA en un entorno virtual, usa el mismo `python.exe` del entorno para `-m pip` y `-m anna`. Si sigue sin abrirse, indica el método de instalación y el error que aparece.
 
 **¿Qué compruebo si el vídeo de ejemplo se reproduce pero mi vídeo no?** Abre **Ayuda → Abrir proyecto de ejemplo** y pulsa **Reproducir** para comparar. Si el ejemplo se reproduce, comprueba que tu vídeo sigue en la ubicación que espera el proyecto. Si lo moviste, devuélvelo a esa ubicación y vuelve a abrir el proyecto. Si el archivo está en su sitio y el problema persiste, indica si funciona el ejemplo y qué ocurre con tu archivo.
 
 **¿Qué hago si el vídeo se ve, pero no se oye?** Comprueba si el vídeo está en pausa y el botón **Continuar** está habilitado. Si es así, pulsa **Continuar** y comprueba el sonido mientras avanza el vídeo. Compara el resultado con el proyecto de ejemplo. Si el ejemplo tiene sonido, comprueba si tu vídeo se oye en otro reproductor. Si ninguno se oye en ANNA, indica ese resultado y si los mismos archivos se oyen fuera de ANNA.
+
+**¿Qué formato de vídeo pruebo primero?** Empieza con un MP4 con vídeo H.264 y audio AAC-LC. Se verificó la reproducción con sonido en `ANNA.exe` para el proyecto incluido Washing Hands y para `sample_anna_ok.mp4`, importado en un proyecto nuevo. Estos resultados se aplican a los archivos probados.
 
 ## Research data
 

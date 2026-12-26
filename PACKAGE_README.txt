@@ -3,11 +3,67 @@ Version 1.0.1
 
 GETTING STARTED
 
-Run ANNA.exe. Python does not need to be installed separately.
+Extract the entire Windows ZIP and run ANNA.exe from the extracted
+ANNA-1.0.1-Windows folder. Keep the files and subfolders together.
+Python does not need to be installed separately.
 
-ANNA opens with an empty project. To use the included sample, open:
+ANNA opens with an empty project. Choose Help > Open sample project to open
+the bundled Washing Hands project.
 
-demo_project\washing_hands.json
+TROUBLESHOOTING
+
+ANNA does not open
+Check that you extracted the entire ZIP. If you extracted only ANNA.exe,
+extract the full archive and run it from the extracted folder. If it still
+does not open, report any Windows error shown.
+
+The sample plays but my video does not
+Choose Help > Open sample project and click Play to compare. For an existing
+project, check that its video file is still in the expected location. If it
+was moved, restore it there and reopen the project. Try MP4 with H.264 video
+and AAC-LC audio first. Playback with sound in ANNA.exe was verified for
+Washing Hands and for sample_anna_ok.mp4, imported into a new project. These
+results apply to the files tested. If your video still fails, report its
+container and codecs if known, and whether it opens or shows an image.
+
+The video has a picture but no sound
+If playback is at an interactive pause and Continue is enabled, click
+Continue before checking the soundtrack. Compare the same file in another
+player and try the bundled sample in ANNA. While playback is running, check
+the volume and output device assigned to ANNA in the Windows volume mixer.
+If the problem persists, report whether the sample and your file have sound
+in ANNA and in the other player.
+
+INSTALACIÓN Y PRIMER ARRANQUE
+
+Extrae el ZIP completo y ejecuta ANNA.exe desde la carpeta extraída
+ANNA-1.0.1-Windows. Mantén juntos los archivos y subcarpetas. No hace falta
+instalar Python por separado. ANNA abre un proyecto vacío. Para abrir Washing
+Hands, elige Ayuda > Abrir proyecto de ejemplo.
+
+SOLUCIÓN DE PROBLEMAS
+
+ANNA no se abre
+Si solo extrajiste ANNA.exe, extrae el ZIP completo y ejecuta el programa
+desde la carpeta extraída. Si sigue sin abrirse, indica el error de Windows.
+
+El ejemplo se reproduce, pero mi vídeo no
+Elige Ayuda > Abrir proyecto de ejemplo y pulsa Reproducir para comparar.
+Si el vídeo pertenece a un proyecto existente, comprueba que sigue en la
+ubicación esperada. Si lo moviste, devuélvelo a esa ubicación y vuelve a
+abrir el proyecto. Prueba primero MP4 con vídeo H.264 y audio AAC-LC.
+Se verificó la reproducción con sonido en ANNA.exe para Washing Hands y
+para sample_anna_ok.mp4, importado en un proyecto nuevo. Estos resultados
+se aplican a los archivos probados. Si el problema persiste, indica el
+contenedor y los códecs si los conoces y si el vídeo abre o muestra imagen.
+
+El vídeo se ve, pero no se oye
+Si el vídeo está en una pausa interactiva y Continuar está habilitado,
+pulsa Continuar antes de comprobar el sonido. Prueba el mismo archivo en
+otro reproductor y el ejemplo incluido en ANNA. Durante la reproducción,
+comprueba el volumen y el dispositivo de salida asignados a ANNA en el
+mezclador de volumen de Windows. Si el problema persiste, indica si el
+ejemplo y tu vídeo tienen sonido en ANNA y en el otro reproductor.
 
 LOCAL DATA
 
