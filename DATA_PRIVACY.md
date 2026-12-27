@@ -12,7 +12,15 @@ Resources created or imported in ANNA are stored as paths relative to the projec
 
 Participants are stored locally in `anna_data/users.csv`. The stable internal identifier is `id`; the visible name is stored in `name`; `active` allows a participant to be archived or reactivated. The legacy `notes` and `group` fields are retained only for compatibility with older CSV files; they are not displayed in the interface or populated automatically.
 
-Local language preferences are stored in `anna_data/preferences.json`.
+## Language preferences
+
+| How ANNA runs on Windows | Preferences file |
+|---|---|
+| Standalone `ANNA.exe` | `%LOCALAPPDATA%\ANNA\preferences.json` |
+| From a source checkout | `anna_data/preferences.json` under the repository root |
+| Installed from the Python wheel | `%LOCALAPPDATA%\ANNA\anna_data\preferences.json` |
+
+If the standalone executable's preferences file is missing or invalid, ANNA can recover a valid copy from the old data location beside `ANNA.exe`. A valid file at the new location takes precedence. Recovery preserves the old file.
 
 For compatibility, when `anna_data` does not yet exist, ANNA may copy a valid `preferences.json` and a `users.csv` with a valid header from `emma_data` or `lola_data`. Legacy folders are never deleted or moved automatically. If the canonical folder already exists, `anna_data` is authoritative: files are neither merged nor overwritten, and any conflict is recorded as a technical warning. In the packaged application, a pre-existing `%LOCALAPPDATA%\Emma` root is copied once to `%LOCALAPPDATA%\ANNA` if the latter does not yet exist; the legacy root is preserved unchanged.
 

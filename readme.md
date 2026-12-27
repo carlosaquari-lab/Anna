@@ -74,7 +74,7 @@ python -m pip install -r requirements.txt
 Then start ANNA from the project source:
 
 ```bash
-python hotspot_editor.py
+python -m anna
 ```
 
 ## Demonstration project
@@ -133,7 +133,7 @@ For information about local data storage, participant information, anonymized ex
 
 ANNA 1.0.1 includes an automated test suite implemented with pytest.
 
-The release candidate was validated on Windows with Python 3.12.14. All **317 automated tests** passed. The suite contains **54 test files**.
+The release candidate was validated on Windows with Python 3.12.16 and Qt in offscreen mode. All **325 automated tests** passed. The suite contains **54 test files**.
 
 The test suite is available in the `tests` directory.
 

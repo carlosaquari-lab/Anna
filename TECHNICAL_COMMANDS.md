@@ -5,7 +5,7 @@
 ANNA — Interactive Video Activities for AAC must be run and verified with Python 3.12 through the Windows launcher:
 
 ```powershell
-py -3.12 hotspot_editor.py
+py -3.12 -m anna
 ```
 
 ## Tests
