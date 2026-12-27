@@ -83,9 +83,9 @@ ANNA includes a demonstration project that can be used to explore the main workf
 
 The demonstration materials are located in the `anna/demo_project/` directory. Additional information about these materials and their licensing is provided in the documentation contained in that directory.
 
-<!-- Replace PUBLIC_WASHING_HANDS_DEMO_URL with the public URL of the
-     ANNA-Washing-Hands-demo.mp4 asset published with GitHub Release v1.0.1. -->
-[Watch the Washing Hands demo](PUBLIC_WASHING_HANDS_DEMO_URL)
+[Washing Hands demo video](https://youtu.be/I8bxpXBfX40) demonstrates ANNA using the Washing Hands project.
+
+[Vídeo de demostración de Washing Hands](https://youtu.be/I8bxpXBfX40) muestra ANNA en uso con el proyecto Washing Hands.
 
 ### Demonstration media
 
