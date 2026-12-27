@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 import sys
@@ -8,7 +10,7 @@ from PySide6.QtWidgets import QApplication
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from hotspot_editor import EditorWindow, FRAME_HEIGHT, FRAME_WIDTH, Hotspot, PausePoint  # noqa: E402
+from anna.hotspot_editor import EditorWindow, FRAME_HEIGHT, FRAME_WIDTH, Hotspot, PausePoint  # noqa: E402
 
 
 def _app() -> QApplication:

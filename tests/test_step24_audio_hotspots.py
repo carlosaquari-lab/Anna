@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 import sys
@@ -8,9 +10,9 @@ from PySide6.QtWidgets import QApplication
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import hotspot_editor  # noqa: E402
-from hotspot_editor import DialogAudioController, EditorWindow, HotspotContentDialog, SupportConfigDialog  # noqa: E402
-from hotspot_model import Hotspot, PausePoint, SupportItem  # noqa: E402
+from anna import hotspot_editor  # noqa: E402
+from anna.hotspot_editor import DialogAudioController, EditorWindow, HotspotContentDialog, SupportConfigDialog  # noqa: E402
+from anna.hotspot_model import Hotspot, PausePoint, SupportItem  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[1]

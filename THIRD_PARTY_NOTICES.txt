@@ -1,4 +1,4 @@
-THIRD-PARTY NOTICES FOR ANNA 1.0.0
+THIRD-PARTY NOTICES FOR ANNA 1.0.1
 
 This Windows distribution contains the following third-party components:
 

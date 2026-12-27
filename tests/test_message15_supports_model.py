@@ -1,8 +1,10 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 import pytest
 
-from hotspot_model import (
+from anna.hotspot_model import (
     HOTSPOT_MESSAGE_MAX_CHARS,
     Hotspot,
     PauseEvent,

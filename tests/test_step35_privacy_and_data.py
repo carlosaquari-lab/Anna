@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 import csv
@@ -5,9 +7,9 @@ import json
 import re
 from pathlib import Path
 
-from research_export import export_sessions_csv, export_sessions_csv_anonymized
-from research_session import ResearchSessionManager
-from users_manager import UsersManager
+from anna.research_export import export_sessions_csv, export_sessions_csv_anonymized
+from anna.research_session import ResearchSessionManager
+from anna.users_manager import UsersManager
 
 
 ABSOLUTE_MARKERS = ("C:\\", "\\Users\\", "\\OneDrive\\", "\\Desktop\\", "\\Documents\\")
@@ -171,7 +173,7 @@ def test_exports_can_be_complete_or_anonymized_without_notes_group_or_absolute_p
 
 def test_technical_logs_are_separate_and_summary_copy_preserves_scroll_without_layout_changes():
     root = Path(__file__).resolve().parents[1]
-    editor_source = (root / "hotspot_editor.py").read_text(encoding="utf-8")
+    editor_source = (root / "anna" / "hotspot_editor.py").read_text(encoding="utf-8")
     privacy_doc = (root / "DATA_PRIVACY.md").read_text(encoding="utf-8")
 
     assert "LOG_PATH = RESULTS_DIR / \"editor_hotspots_log.jsonl\"" in editor_source
@@ -190,11 +192,11 @@ def test_data_privacy_document_is_present_and_excludes_clinical_data():
     root = Path(__file__).resolve().parents[1]
     text = (root / "DATA_PRIVACY.md").read_text(encoding="utf-8")
 
-    assert "Proyecto" in text
-    assert "Participantes" in text
-    assert "Sesiones" in text
-    assert "Exportaciones" in text
-    assert "anonimizada" in text
-    assert "diagnóstico" in text
-    assert "dirección" in text
+    assert "## Project" in text
+    assert "## Participants" in text
+    assert "## Sessions" in text
+    assert "## Exports" in text
+    assert "anonymized" in text
+    assert "diagnosis" in text
+    assert "address" in text
     assert_no_absolute_paths(text)

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 
 from __future__ import annotations
 
@@ -24,20 +26,21 @@ except ImportError:  # Qt TextToSpeech puede no estar instalado en todos los ent
     QTextToSpeech = None
 from PySide6.QtWidgets import QApplication, QCheckBox, QColorDialog, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFontComboBox, QFormLayout, QFrame, QGraphicsObject, QGraphicsPixmapItem, QGraphicsScene, QGraphicsView, QHBoxLayout, QHeaderView, QInputDialog, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QSlider, QSpinBox, QStackedWidget, QStyle, QTableWidget, QTableWidgetItem, QTextEdit, QToolButton, QVBoxLayout, QWidget
 
-from temporal_event_engine import PlaybackMode
-from playback_controller import PlaybackController
-from hotspot_model import COMMUNICATION_CATEGORIES, DEFAULT_FILL_OPACITY, DEFAULT_HOTSPOT_COLOR, DEFAULT_PROJECT_ID, FRAME_HEIGHT, FRAME_SIZE, FRAME_WIDTH, HOTSPOT_MESSAGE_MAX_CHARS, HOTSPOT_PALETTE, HOTSPOT_TEXT_BACKGROUND_DEFAULT, HOTSPOT_TEXT_BACKGROUND_OPACITY_DEFAULT, HOTSPOT_TEXT_BOLD_DEFAULT, HOTSPOT_TEXT_UPPERCASE_DEFAULT, HOTSPOT_TEXT_COLOR_DEFAULT, HOTSPOT_TEXT_FONT_FAMILY_DEFAULT, HOTSPOT_TEXT_FONT_SIZE_DEFAULT, History, Hotspot, PAUSE_TOLERANCE_MS, PAUSE_TRIGGER_TOLERANCE_MS, PausePoint, SupportItem, VideoEntry, clamp, clamp_hotspot_message, default_project, default_supports, effective_video_rect, find_or_create_pause, find_pause, first_overlap, message_counter_text, message_strip_geometry, move_pixel_rect, next_temporal_pause, normalize_supports, normalized_to_pixel, opacity_percent_to_alpha, pixel_to_normalized, remove_hotspot_from_pause, resize_pixel_rect, safe_continue_exit_position, serialize_project, validate_audio_asset, validate_category, validate_font_size, validate_hex_color, validate_opacity_percent, validate_project_payload, validate_support_asset, videos_from_project_payload, wrap_long_preview_words
-from research_session import ResearchSessionManager
-from research_export import export_sessions_csv
-from research_summary import format_research_summary
-from users_manager import UsersManager
-from localization import DEFAULT_LANGUAGE, LANGUAGE_LABELS, PRODUCT_NAME, PRODUCT_SUBTITLE, PRODUCT_TITLE, current_language, load_language, localize_widget_tree, save_language, set_language, tr
-from data_storage import users_path
-from version import APP_VERSION
-from anna import resource_root
+from .temporal_event_engine import PlaybackMode
+from .playback_controller import PlaybackController
+from .hotspot_model import COMMUNICATION_CATEGORIES, DEFAULT_FILL_OPACITY, DEFAULT_HOTSPOT_COLOR, DEFAULT_PROJECT_ID, FRAME_HEIGHT, FRAME_SIZE, FRAME_WIDTH, HOTSPOT_MESSAGE_MAX_CHARS, HOTSPOT_PALETTE, HOTSPOT_TEXT_BACKGROUND_DEFAULT, HOTSPOT_TEXT_BACKGROUND_OPACITY_DEFAULT, HOTSPOT_TEXT_BOLD_DEFAULT, HOTSPOT_TEXT_UPPERCASE_DEFAULT, HOTSPOT_TEXT_COLOR_DEFAULT, HOTSPOT_TEXT_FONT_FAMILY_DEFAULT, HOTSPOT_TEXT_FONT_SIZE_DEFAULT, History, Hotspot, PAUSE_TOLERANCE_MS, PAUSE_TRIGGER_TOLERANCE_MS, PausePoint, SupportItem, VideoEntry, clamp, clamp_hotspot_message, default_project, default_supports, effective_video_rect, find_or_create_pause, find_pause, first_overlap, message_counter_text, message_strip_geometry, move_pixel_rect, next_temporal_pause, normalize_supports, normalized_to_pixel, opacity_percent_to_alpha, pixel_to_normalized, remove_hotspot_from_pause, resize_pixel_rect, safe_continue_exit_position, serialize_project, validate_audio_asset, validate_category, validate_font_size, validate_hex_color, validate_opacity_percent, validate_project_payload, validate_support_asset, videos_from_project_payload, wrap_long_preview_words
+from .research_session import ResearchSessionManager
+from .research_export import export_sessions_csv, export_sessions_csv_anonymized
+from .research_summary import format_research_summary
+from .users_manager import UsersManager
+from .localization import DEFAULT_LANGUAGE, LANGUAGE_LABELS, PRODUCT_NAME, PRODUCT_SUBTITLE, PRODUCT_TITLE, current_language, load_language, localize_widget_tree, save_language, set_language, tr
+from .data_storage import executable_preferences_path, users_path
+from .version import APP_VERSION
+from . import resource_root
 
-ROOT = Path(__file__).resolve().parent
-SOURCE_CHECKOUT = (ROOT / "ANNA.spec").is_file()
+PACKAGE_ROOT = Path(__file__).resolve().parent
+SOURCE_CHECKOUT = (PACKAGE_ROOT.parent / "ANNA.spec").is_file()
+ROOT = PACKAGE_ROOT.parent if SOURCE_CHECKOUT else PACKAGE_ROOT
 
 
 def windows_application_data_root() -> Path:
@@ -57,8 +60,16 @@ def application_data_root() -> Path:
 
 
 USER_ROOT = application_data_root()
-RESOURCE_ROOT = ROOT if getattr(sys, "frozen", False) else resource_root()
-SETTINGS_ROOT = ROOT if getattr(sys, "frozen", False) or SOURCE_CHECKOUT else USER_ROOT
+RESOURCE_ROOT = Path(sys._MEIPASS) if getattr(sys, "frozen", False) else resource_root()
+SETTINGS_ROOT = ROOT if SOURCE_CHECKOUT else USER_ROOT
+
+
+def frozen_preferences_path() -> Path | None:
+    if sys.platform == "win32" and getattr(sys, "frozen", False):
+        return executable_preferences_path(USER_ROOT, Path(sys.executable).parent)
+    return None
+
+
 RESULTS_DIR = USER_ROOT / "results"
 USERS_CSV = users_path(USER_ROOT)
 LOG_PATH = RESULTS_DIR / "editor_hotspots_log.jsonl"
@@ -169,6 +180,14 @@ def tool_palette_icon(name: str) -> QIcon:
             painter.drawLine(QPointF(14, 8), QPointF(20, 8))
             painter.drawLine(QPointF(15, 16), QPointF(15, 23))
             painter.drawLine(QPointF(19, 16), QPointF(19, 23))
+    elif name == "delete_pause":
+        painter.setBrush(QColor("#EF8B22"))
+        painter.setPen(QPen(QColor("#172033"), 4, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+        painter.drawPolygon([QPointF(15, 3), QPointF(27, 15), QPointF(15, 27), QPointF(3, 15)])
+        for color, width in (("#FFFFFF", 8), ("#D71920", 4)):
+            painter.setPen(QPen(QColor(color), width, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+            painter.drawLine(QPointF(20, 20), QPointF(29, 29))
+            painter.drawLine(QPointF(29, 20), QPointF(20, 29))
     elif name == "ellipse":
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.setPen(QPen(QColor("#111111"), 3, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
@@ -1249,9 +1268,10 @@ class EditorWindow(QMainWindow):
         self.last_primed_video_id: str | None = None
         self.history = History()
         self.research = ResearchSessionManager(RESULTS_DIR / "sessions")
-        self.users_manager = UsersManager(USERS_CSV)
+        self.users_manager = UsersManager(USERS_CSV, include_demo_on_first_use=True)
         self._research_completed_videos: set[str] = set()
-        self.language = load_language(SETTINGS_ROOT)
+        self.preferences_file = frozen_preferences_path()
+        self.language = load_language(SETTINGS_ROOT, path=self.preferences_file)
         self.setWindowTitle(PRODUCT_TITLE)
         self.make_menu()
         self.scene = QGraphicsScene(0, 0, FRAME_WIDTH, FRAME_HEIGHT, self)
@@ -1289,6 +1309,7 @@ class EditorWindow(QMainWindow):
         self.mode_label.setObjectName("modeLabel")
         self.participant_selector = QComboBox()
         self.participant_selector.setObjectName("userLabel")
+        self.participant_selector.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
         self.participant_selector.setMinimumWidth(150)
         self.participant_selector.currentIndexChanged.connect(self.on_participant_selector_changed)
         self._updating_participant_selector = False
@@ -1358,6 +1379,7 @@ class EditorWindow(QMainWindow):
         top_layout.addWidget(self.participant_selector)
         top_layout.addWidget(self.mode_label)
         top_layout.addWidget(self.professional_annotation_bar)
+        top_layout.addWidget(self.research_label)
         top_layout.addWidget(self.research_quick_btn)
         top_layout.addWidget(self.mode_quick_btn)
 
@@ -1624,7 +1646,7 @@ class EditorWindow(QMainWindow):
 
     def change_language(self, language: str) -> None:
         self.language = set_language(language)
-        save_language(SETTINGS_ROOT, self.language)
+        save_language(SETTINGS_ROOT, self.language, path=self.preferences_file)
         self.configure_tts_locale()
         self.retranslate_ui()
 
@@ -1680,6 +1702,18 @@ class EditorWindow(QMainWindow):
             btn.clicked.connect(lambda _=False, n=name: self.tool_clicked(n))
             self.tool_buttons[name] = btn
             layout.addWidget(btn)
+        self.delete_pause_btn = QPushButton(
+            tool_palette_icon("delete_pause"),
+            tr("action.delete_pause"),
+        )
+        self.delete_pause_btn.setObjectName("toolButton")
+        self.delete_pause_btn.setIconSize(QSize(20, 20))
+        self.delete_pause_btn.setMinimumSize(0, 40)
+        self.delete_pause_btn.setToolTip(tr("tooltip.delete_pause"))
+        self.delete_pause_btn.setAccessibleName(tr("tooltip.delete_pause"))
+        self.delete_pause_btn.setEnabled(False)
+        self.delete_pause_btn.clicked.connect(self.delete_selected_pause)
+        layout.addWidget(self.delete_pause_btn)
         layout.addStretch()
         self.set_mode("select")
         return panel
@@ -2066,11 +2100,18 @@ class EditorWindow(QMainWindow):
     def sync_current_video(self) -> None:
         self.current_video().pauses = self.pauses
 
-    def resolved_video_path(self, video: VideoEntry) -> Path:
+    def resolved_video_path(self, video: VideoEntry, project_dir: Path | None = None) -> Path:
         source_path = Path(video.source)
-        if not source_path.is_absolute():
-            source_path = (RESOURCE_ROOT / source_path).resolve()
-        return source_path
+        if source_path.is_absolute():
+            return source_path
+        legacy_path = (RESOURCE_ROOT / source_path).resolve()
+        if project_dir is None:
+            return legacy_path
+        project_path = (project_dir / source_path).resolve()
+        # Older projects, including Washing Hands, used resource-relative paths.
+        if not project_path.is_file() and legacy_path.is_file():
+            return legacy_path
+        return project_path
 
     def request_video_thumbnail(self, video: VideoEntry) -> None:
         if video.video_id in self.video_thumbnails or video.video_id in self.thumbnail_requests:
@@ -2565,7 +2606,7 @@ class EditorWindow(QMainWindow):
         else:
             button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
 
-        button.setToolTip("Configurar apoyo" if not self.preview_mode else display_text)
+        button.setToolTip(tr("tooltip.configure_support") if not self.preview_mode else display_text)
         button.clicked.connect(
             lambda _=False, s=support: self.configure_support(s)
             if not self.preview_mode
@@ -2616,6 +2657,8 @@ class EditorWindow(QMainWindow):
                 if pause is not None
                 else tr("label.selected_pause_none")
             )
+        if hasattr(self, "delete_pause_btn"):
+            self.delete_pause_btn.setEnabled(not self.preview_mode and pause is not None)
 
     def clear_selected_event(self) -> None:
         self.select_event(None)
@@ -2989,12 +3032,16 @@ class EditorWindow(QMainWindow):
         self._updating_participant_selector = True
         try:
             self.participant_selector.clear()
+            self.participant_selector.setMinimumWidth(150)
             if self.research.is_active:
                 session = self.research.active_session
                 if session is not None and session.is_anonymous:
                     self.participant_selector.addItem(tr("label.research_anonymous"), None)
                 else:
                     self.participant_selector.addItem(tr("label.research_participant", name=self.users_manager.get_current_user_name()), self.users_manager.current_user_id)
+                self.participant_selector.setMinimumWidth(
+                    max(150, self.participant_selector.sizeHint().width())
+                )
                 self.participant_selector.setEnabled(False)
                 self.participant_selector.setVisible(True)
                 return
@@ -3109,7 +3156,10 @@ class EditorWindow(QMainWindow):
             for user_id in self.users_manager.sorted_participant_ids(show_archived=show_archived.isChecked()):
                 row = participant_table.rowCount()
                 participant_table.insertRow(row)
-                name_item = QTableWidgetItem(str(self.users_manager.users[user_id].get("name", "")))
+                name = str(self.users_manager.users[user_id].get("name", ""))
+                if not self.users_manager.is_active_user(user_id):
+                    name = f"{name} {tr('label.archived_suffix')}"
+                name_item = QTableWidgetItem(name)
                 name_item.setData(Qt.ItemDataRole.UserRole, user_id)
                 code_item = QTableWidgetItem(self.users_manager.participant_code(user_id))
                 state_item = QTableWidgetItem(tr("status.archived") if not self.users_manager.is_active_user(user_id) else "")
@@ -3276,7 +3326,14 @@ class EditorWindow(QMainWindow):
         layout.addWidget(buttons)
         buttons.accepted.connect(dialog.accept)
         buttons.rejected.connect(dialog.reject)
-        if combo.count() == 0 or dialog.exec() != QDialog.DialogCode.Accepted:
+        if combo.count() == 0:
+            QMessageBox.information(
+                self,
+                tr("dialog.select_participant"),
+                tr("message.no_active_participants"),
+            )
+            return None
+        if dialog.exec() != QDialog.DialogCode.Accepted:
             return None
         value = combo.currentData()
         return str(value) if value else None
@@ -3335,6 +3392,7 @@ class EditorWindow(QMainWindow):
         self.research_quick_btn.setToolTip(tr("action.research_toggle"))
         # El control ON/OFF se muestra en modo profesional; en modo usuario
         # aparece la barra de anotaciones profesionales en su lugar.
+        self.research_label.setVisible(not user_mode)
         self.research_quick_btn.setVisible(not user_mode)
         self.research_quick_btn.setEnabled(not user_mode)
         self.professional_annotation_bar.setVisible(user_mode)
@@ -3409,6 +3467,18 @@ class EditorWindow(QMainWindow):
         return format_research_summary(summary, current_language())
 
     def export_research_csv(self) -> None:
+        complete_label = tr("option.export_csv_complete")
+        anonymized_label = tr("option.export_csv_anonymized")
+        export_type, accepted = QInputDialog.getItem(
+            self,
+            tr("dialog.export_csv_type"),
+            tr("message.select_export_csv_type"),
+            [complete_label, anonymized_label],
+            0,
+            False,
+        )
+        if not accepted:
+            return
         destination = QFileDialog.getExistingDirectory(
             self,
             tr("dialog.export_csv"),
@@ -3417,13 +3487,10 @@ class EditorWindow(QMainWindow):
         if not destination:
             return
         try:
-            export_sessions_csv(RESULTS_DIR / "sessions", Path(destination))
+            exporter = export_sessions_csv_anonymized if export_type == anonymized_label else export_sessions_csv
+            exporter(RESULTS_DIR / "sessions", Path(destination))
         except Exception as exc:
-            QMessageBox.critical(
-                self,
-                tr("dialog.export_csv"),
-                tr("message.export_csv_error", error=str(exc)),
-            )
+            self.show_detailed_error("dialog.export_csv", "message.export_csv_error", exc)
             return
         QMessageBox.information(
             self,
@@ -3975,6 +4042,48 @@ class EditorWindow(QMainWindow):
         self.update_continue_button()
         self.logger.write("hotspot_deleted", hotspot_id=hotspot.hotspot_id, pause_removed=removed_pause)
         self.push_history("hotspot_deleted")
+
+    def delete_selected_pause(self) -> None:
+        if self.preview_mode:
+            return
+        pause = self.selected_event()
+        if pause is None:
+            return
+        has_content = bool(pause.hotspots) or any(
+            support.is_configured() for support in normalize_supports(pause.supports)
+        )
+        if has_content:
+            confirmation = QMessageBox(self)
+            confirmation.setWindowTitle(tr("dialog.delete_pause"))
+            confirmation.setText(tr("message.delete_pause_content"))
+            delete_button = confirmation.addButton(
+                tr("action.delete_pause"),
+                QMessageBox.ButtonRole.AcceptRole,
+            )
+            confirmation.addButton(tr("button.cancel"), QMessageBox.ButtonRole.RejectRole)
+            confirmation.setDefaultButton(delete_button)
+            confirmation.exec()
+            if confirmation.clickedButton() is not delete_button:
+                return
+        self.pauses = [item for item in self.pauses if item is not pause]
+        self.pause_states.pop(pause.time_ms, None)
+        self.sync_current_video()
+        self.clear_selected_event()
+        self.current_hotspot_id = None
+        self.active_event_id = None
+        self.active_hotspot_id = None
+        self.active_support_id = None
+        self.reload_hotspots_for_pause()
+        self.refresh_support_panel(int(self.player.position()))
+        self.update_continue_button()
+        self.logger.write(
+            "pause_deleted",
+            pause_id=pause.pause_id,
+            pause_time_ms=pause.time_ms,
+            had_content=has_content,
+        )
+        self.push_history("pause_deleted")
+
     def on_hotspot_geometry_changed(self, hotspot_id: str, before: dict, after: dict) -> None:
         self.current_hotspot_id = hotspot_id
         pause = self.current_pause()
@@ -4617,7 +4726,7 @@ class EditorWindow(QMainWindow):
         self.timeline.set_pauses(self.pauses, self.selected_pause_ms)
         self.logger.write(event, selected_pause_ms=self.selected_pause_ms)
 
-    def restore_snapshot(self, payload: dict) -> None:
+    def restore_snapshot(self, payload: dict, project_dir: Path | None = None) -> None:
         self.hotspot_audio_player.stop()
         if self.support_tts is not None:
             self.support_tts.stop()
@@ -4634,6 +4743,11 @@ class EditorWindow(QMainWindow):
             self.scene.removeItem(item)
         self.items.clear()
         self.videos = videos_from_project_payload(payload)
+        if project_dir is not None:
+            # Keep history and playback independent of subsequent Save As operations.
+            for video in self.videos:
+                if video.source:
+                    video.source = str(self.resolved_video_path(video, project_dir))
         self.current_video_index = int(payload.get("current_video_index", 0))
         self.current_video_index = max(0, min(self.current_video_index, len(self.videos) - 1))
         self.pauses = self.current_video().pauses
@@ -4689,7 +4803,18 @@ class EditorWindow(QMainWindow):
             if not selected:
                 return
             path = Path(selected)
-        path.write_text(json.dumps(self.snapshot(), ensure_ascii=False, indent=2), encoding="utf-8")
+        payload = self.snapshot()
+        project_dir = path.parent.resolve()
+        for entry, video in zip(payload["videos"], self.videos):
+            if video.source:
+                source = self.resolved_video_path(video)
+                try:
+                    entry["source"] = Path(os.path.relpath(source, project_dir)).as_posix()
+                except ValueError:
+                    # Windows cannot express a relative path across drives.
+                    entry["source"] = str(source)
+        payload["video"]["source"] = payload["videos"][payload["current_video_index"]]["source"]
+        path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
         self.project_path = path
         self.logger.write("json_saved", filename=path.name)
 
@@ -4700,17 +4825,26 @@ class EditorWindow(QMainWindow):
         if path:
             self.load_json(Path(path))
 
+    def show_detailed_error(self, title_key: str, message_key: str, error: Exception) -> None:
+        dialog = QMessageBox(
+            QMessageBox.Icon.Critical, tr(title_key), tr(message_key),
+            QMessageBox.StandardButton.Ok, self,
+        )
+        dialog.setDetailedText(str(error))
+        dialog.button(QMessageBox.StandardButton.Ok).setText(tr("button.ok"))
+        dialog.exec()
+
     def load_json(self, path: Path) -> None:
         if not self.resolve_pending_segment_changes():
             return
         try:
             payload = json.loads(path.read_text(encoding="utf-8"))
-            self.restore_snapshot(payload)
+            self.restore_snapshot(payload, project_dir=path.parent.resolve())
             self.project_path = path
             self.history.push(self.snapshot())
             self.logger.write("json_loaded", filename=path.name)
         except Exception as exc:
-            QMessageBox.critical(self, tr("dialog.invalid_json"), str(exc))
+            self.show_detailed_error("dialog.invalid_json", "message.invalid_json", exc)
             self.logger.write("json_load_error", filename=path.name, error=str(exc))
 
     def closeEvent(self, event) -> None:

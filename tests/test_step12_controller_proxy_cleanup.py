@@ -1,8 +1,10 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from pathlib import Path
 
 
 def test_editor_uses_playback_controller_for_runtime_state_without_stale_proxy_storage():
-    source = (Path(__file__).parents[1] / "hotspot_editor.py").read_text(
+    source = (Path(__file__).parents[1] / "anna" / "hotspot_editor.py").read_text(
         encoding="utf-8"
     )
 

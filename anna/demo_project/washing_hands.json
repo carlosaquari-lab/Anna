@@ -171,95 +171,11 @@
       "source": "demo_project/videos/VID_20260906_121715.mp4",
       "frame_width": 1536,
       "frame_height": 864,
-      "pause_events": [
-        {
-          "event_id": "pause-0",
-          "pause_id": "pause-0",
-          "time_ms": 0,
-          "hotspots": [],
-          "supports": [
-            {
-              "support_id": "support_1",
-              "label": "Support 1",
-              "text": "",
-              "image_asset": "assets/supports/images/support_85c3b242f5bd4db49e9c6d543860c8cc.png",
-              "audio_asset": null,
-              "tts_enabled": true,
-              "visible": true,
-              "position": 0,
-              "communication_category": "unspecified"
-            },
-            {
-              "support_id": "support_2",
-              "label": "Apoyo 2",
-              "text": "",
-              "image_asset": null,
-              "audio_asset": null,
-              "tts_enabled": true,
-              "visible": true,
-              "position": 1,
-              "communication_category": "unspecified"
-            },
-            {
-              "support_id": "support_3",
-              "label": "Apoyo 3",
-              "text": "",
-              "image_asset": null,
-              "audio_asset": null,
-              "tts_enabled": true,
-              "visible": true,
-              "position": 2,
-              "communication_category": "unspecified"
-            }
-          ]
-        }
-      ],
-      "pauses": [
-        {
-          "event_id": "pause-0",
-          "pause_id": "pause-0",
-          "time_ms": 0,
-          "hotspots": [],
-          "supports": [
-            {
-              "support_id": "support_1",
-              "label": "Support 1",
-              "text": "",
-              "image_asset": "assets/supports/images/support_85c3b242f5bd4db49e9c6d543860c8cc.png",
-              "audio_asset": null,
-              "tts_enabled": true,
-              "visible": true,
-              "position": 0,
-              "communication_category": "unspecified"
-            },
-            {
-              "support_id": "support_2",
-              "label": "Apoyo 2",
-              "text": "",
-              "image_asset": null,
-              "audio_asset": null,
-              "tts_enabled": true,
-              "visible": true,
-              "position": 1,
-              "communication_category": "unspecified"
-            },
-            {
-              "support_id": "support_3",
-              "label": "Apoyo 3",
-              "text": "",
-              "image_asset": null,
-              "audio_asset": null,
-              "tts_enabled": true,
-              "visible": true,
-              "position": 2,
-              "communication_category": "unspecified"
-            }
-          ]
-        }
-      ]
+      "pause_events": [],
+      "pauses": []
     }
   ],
-  "current_video_index": 1,
+  "current_video_index": 0,
   "text_output": {
     "background_color": "#000000",
     "background_opacity": 100,

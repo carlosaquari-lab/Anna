@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 import json
@@ -7,7 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from research_models import PausePresentation, ResearchSession, utc_now_iso
+from .research_models import PausePresentation, ResearchSession, utc_now_iso
 
 
 def looks_like_absolute_path(value: Any) -> bool:

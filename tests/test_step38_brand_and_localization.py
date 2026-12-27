@@ -1,8 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 import json
 import os
 import sys
 import ast
 from pathlib import Path
+
+import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -10,8 +14,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from PySide6.QtCore import QLocale
 from PySide6.QtWidgets import QApplication, QAbstractButton, QDialog, QLabel, QMessageBox, QTableWidget
 
-import hotspot_editor
-import localization
+from anna import hotspot_editor
+from anna import localization
 
 
 class FakeTextToSpeech:
@@ -40,11 +44,67 @@ def _menu_titles(window):
     return [action.text().replace("&", "") for action in window.menuBar().actions()]
 
 
+@pytest.mark.parametrize(
+    ("legacy_contents", "local_contents", "expected_language"),
+    [
+        (None, None, "en-US"),
+        ('{"language": "es"}', None, "es"),
+        ('{"language": "es"}', '{"language": "en-US"}', "en-US"),
+        ('{"language": "es"}', "invalid JSON", "es"),
+        ('{"language": "unsupported"}', None, "en-US"),
+        ("invalid JSON", None, "en-US"),
+    ],
+)
+def test_frozen_windows_preferences(monkeypatch, tmp_path, legacy_contents, local_contents, expected_language):
+    _app()
+    legacy_root = tmp_path / "executable"
+    legacy_file = legacy_root / "anna_data" / "preferences.json"
+    if legacy_contents is not None:
+        legacy_file.parent.mkdir(parents=True)
+        legacy_file.write_text(legacy_contents, encoding="utf-8")
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "local"))
+    user_root = hotspot_editor.application_data_root()
+    monkeypatch.setattr(sys, "executable", str(legacy_root / "ANNA.exe"))
+    monkeypatch.setattr(hotspot_editor, "ROOT", legacy_root / "internal" / "anna")
+    monkeypatch.setattr(hotspot_editor, "USER_ROOT", user_root)
+    monkeypatch.setattr(hotspot_editor, "RESULTS_DIR", user_root / "results")
+    monkeypatch.setattr(hotspot_editor, "LOG_PATH", user_root / "results" / "events.jsonl")
+    monkeypatch.setattr(hotspot_editor, "USERS_CSV", user_root / "anna_data" / "users.csv")
+    local_file = tmp_path / "local" / "ANNA" / "preferences.json"
+    if local_contents is not None:
+        local_file.write_text(local_contents, encoding="utf-8")
+
+    window = hotspot_editor.EditorWindow()
+    try:
+        assert window.language == expected_language
+        if local_contents is not None or expected_language == "es":
+            assert json.loads(local_file.read_text(encoding="utf-8"))["language"] == expected_language
+        else:
+            assert not local_file.exists()
+        changed_language = "es" if expected_language == "en-US" else "en-US"
+        window.change_language(changed_language)
+    finally:
+        window.close()
+
+    localization.set_language(expected_language)
+    reopened = hotspot_editor.EditorWindow()
+    try:
+        assert reopened.language == changed_language
+        assert json.loads(local_file.read_text(encoding="utf-8"))["language"] == changed_language
+        if legacy_contents is not None:
+            assert legacy_file.read_text(encoding="utf-8") == legacy_contents
+        else:
+            assert not legacy_root.exists()
+    finally:
+        reopened.close()
+
+
 def test_tts_locale_follows_initial_and_changed_interface_language(monkeypatch, tmp_path):
     _app()
     monkeypatch.setattr(localization, "settings_path", lambda _root: tmp_path / "preferences.json")
     monkeypatch.setattr(hotspot_editor, "load_language", localization.load_language)
-    monkeypatch.setattr(hotspot_editor, "save_language", lambda *_args: None)
+    monkeypatch.setattr(hotspot_editor, "save_language", lambda *_args, **_kwargs: None)
     monkeypatch.setattr(hotspot_editor, "QTextToSpeech", FakeTextToSpeech)
     monkeypatch.setattr(FakeTextToSpeech, "constructor_args", [])
     window = hotspot_editor.EditorWindow()
@@ -111,7 +171,7 @@ def test_dynamic_research_and_participant_dialogs_are_bilingual(monkeypatch, tmp
     _app()
     monkeypatch.setattr(localization, "settings_path", lambda _root: tmp_path / "preferences.json")
     monkeypatch.setattr(hotspot_editor, "load_language", localization.load_language)
-    monkeypatch.setattr(hotspot_editor, "save_language", lambda *_args: None)
+    monkeypatch.setattr(hotspot_editor, "save_language", lambda *_args, **_kwargs: None)
     window = hotspot_editor.EditorWindow()
     try:
         research_dialogs = []
@@ -157,7 +217,7 @@ def test_automatic_video_name_and_title_refresh_without_mutating_identity(monkey
     _app()
     monkeypatch.setattr(localization, "settings_path", lambda _root: tmp_path / "preferences.json")
     monkeypatch.setattr(hotspot_editor, "load_language", localization.load_language)
-    monkeypatch.setattr(hotspot_editor, "save_language", lambda *_args: None)
+    monkeypatch.setattr(hotspot_editor, "save_language", lambda *_args, **_kwargs: None)
     window = hotspot_editor.EditorWindow()
     try:
         window.videos[0].name = "Vídeo 1"
@@ -205,7 +265,7 @@ def test_hotspot_support_delete_and_summary_surfaces_are_bilingual(monkeypatch, 
     _app()
     monkeypatch.setattr(localization, "settings_path", lambda _root: tmp_path / "preferences.json")
     monkeypatch.setattr(hotspot_editor, "load_language", localization.load_language)
-    monkeypatch.setattr(hotspot_editor, "save_language", lambda *_args: None)
+    monkeypatch.setattr(hotspot_editor, "save_language", lambda *_args, **_kwargs: None)
     window = hotspot_editor.EditorWindow()
     try:
         hotspot = hotspot_editor.Hotspot("h-visible", message_text="User text")

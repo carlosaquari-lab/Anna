@@ -1,6 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from pathlib import Path
 
-SOURCE = Path(__file__).resolve().parents[1] / "hotspot_editor.py"
+SOURCE = Path(__file__).resolve().parents[1] / "anna" / "hotspot_editor.py"
 TEXT = SOURCE.read_text(encoding="utf-8")
 
 

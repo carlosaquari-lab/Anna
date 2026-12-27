@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -5,8 +7,8 @@ from types import SimpleNamespace
 import pytest
 from PySide6.QtWidgets import QApplication, QDialog, QLineEdit, QToolButton
 
-from hotspot_editor import EditorWindow
-from hotspot_model import History, Hotspot, PausePoint, SupportItem, VideoEntry, videos_from_project_payload
+from anna.hotspot_editor import EditorWindow
+from anna.hotspot_model import History, Hotspot, PausePoint, SupportItem, VideoEntry, videos_from_project_payload
 
 
 def app() -> QApplication:
@@ -65,7 +67,7 @@ def test_invalid_empty_or_overlong_name_is_rejected(monkeypatch, value: str) -> 
     window = make_window()
     warnings = []
     try:
-        monkeypatch.setattr("hotspot_editor.QMessageBox.warning", lambda *_args: warnings.append(True))
+        monkeypatch.setattr("anna.hotspot_editor.QMessageBox.warning", lambda *_args: warnings.append(True))
         assert not window.rename_video(0, value)
         assert window.videos[0].name == "Video 1"
         assert warnings
@@ -77,7 +79,7 @@ def test_invalid_empty_or_overlong_name_is_rejected(monkeypatch, value: str) -> 
 def test_duplicate_name_is_rejected_case_insensitively(monkeypatch, value: str) -> None:
     window = make_window()
     try:
-        monkeypatch.setattr("hotspot_editor.QMessageBox.warning", lambda *_args: None)
+        monkeypatch.setattr("anna.hotspot_editor.QMessageBox.warning", lambda *_args: None)
         assert not window.rename_video(0, value)
         assert window.videos[0].name == "Video 1"
     finally:
@@ -89,7 +91,7 @@ def test_cancel_and_identical_name_do_not_change_or_create_history(monkeypatch) 
     events = []
     try:
         monkeypatch.setattr(window, "push_history", events.append)
-        monkeypatch.setattr("hotspot_editor.QInputDialog.exec", lambda _dialog: QDialog.DialogCode.Rejected)
+        monkeypatch.setattr("anna.hotspot_editor.QInputDialog.exec", lambda _dialog: QDialog.DialogCode.Rejected)
         assert not window.prompt_rename_video(0)
         assert not window.rename_video(0, "Video 1")
         assert window.videos[0].name == "Video 1"
@@ -109,7 +111,7 @@ def test_rename_dialog_selects_current_name_and_limits_input_to_80(monkeypatch) 
             observed["selected"] = line_edit.selectedText()
             return QDialog.DialogCode.Rejected
 
-        monkeypatch.setattr("hotspot_editor.QInputDialog.exec", reject_after_inspection)
+        monkeypatch.setattr("anna.hotspot_editor.QInputDialog.exec", reject_after_inspection)
         assert not window.prompt_rename_video(0)
         assert observed == {"text": "Video 1", "max_length": 80, "selected": "Video 1"}
     finally:
@@ -175,7 +177,7 @@ def test_name_persists_through_actual_save_and_load(monkeypatch, tmp_path: Path)
         loaded_window = EditorWindow(auto_show=False)
         loaded_window.load_json(project_path)
         assert loaded_window.videos[0].name == "Breakfast"
-        assert loaded_window.videos[0].source == "first.mp4"
+        assert loaded_window.resolved_video_path(loaded_window.videos[0]) == window.resolved_video_path(window.videos[0])
     finally:
         if loaded_window is not None:
             loaded_window.close()

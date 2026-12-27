@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 import ctypes
@@ -62,7 +64,7 @@ def file_dialog_path(path: Path) -> None:
 
 
 def main() -> int:
-    distribution = Path(__file__).resolve().parents[1] / "dist" / "ANNA-1.0.0-Windows"
+    distribution = Path(__file__).resolve().parents[1] / "dist" / "ANNA-1.0.1-Windows"
     executable = distribution / "ANNA.exe"
     demo = distribution / "demo_project" / "washing_hands.json"
     local_root = Path(os.environ["LOCALAPPDATA"]) / "ANNA"

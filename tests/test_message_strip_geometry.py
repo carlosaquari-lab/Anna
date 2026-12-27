@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 import sys
@@ -7,7 +9,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from hotspot_model import effective_video_rect, message_strip_geometry  # noqa: E402
+from anna.hotspot_model import effective_video_rect, message_strip_geometry  # noqa: E402
 
 
 def test_message_strip_matches_video_when_aspect_ratio_is_equal() -> None:

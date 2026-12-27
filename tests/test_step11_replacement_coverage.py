@@ -1,5 +1,7 @@
-from hotspot_model import Hotspot, PausePoint, SupportItem, VideoEntry, default_project, serialize_project, videos_from_project_payload
-from playback_controller import PlaybackController
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+from anna.hotspot_model import Hotspot, PausePoint, SupportItem, VideoEntry, default_project, serialize_project, videos_from_project_payload
+from anna.playback_controller import PlaybackController
 
 
 def test_exactly_500_ms_apart_pause_events_are_both_reachable():

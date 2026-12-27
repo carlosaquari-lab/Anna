@@ -1,9 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Iterable, Protocol
 
-from temporal_event_engine import (
+from .temporal_event_engine import (
     PlaybackMode,
     continue_position,
     find_crossed_pause_event,

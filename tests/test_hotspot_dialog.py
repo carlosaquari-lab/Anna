@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 import sys
@@ -9,8 +11,8 @@ from PySide6.QtWidgets import QApplication
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from hotspot_editor import EditorWindow, HotspotContentDialog  # noqa: E402
-from hotspot_model import HOTSPOT_MESSAGE_MAX_CHARS, HOTSPOT_PALETTE, Hotspot, PausePoint, clamp_hotspot_message, default_project, message_counter_text, serialize_project, validate_project_payload, wrap_long_preview_words  # noqa: E402
+from anna.hotspot_editor import EditorWindow, HotspotContentDialog  # noqa: E402
+from anna.hotspot_model import HOTSPOT_MESSAGE_MAX_CHARS, HOTSPOT_PALETTE, Hotspot, PausePoint, clamp_hotspot_message, default_project, message_counter_text, serialize_project, validate_project_payload, wrap_long_preview_words  # noqa: E402
 
 
 def _pump(app: QApplication, seconds: float = 0.05) -> None:

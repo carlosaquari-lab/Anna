@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 import sys
@@ -8,8 +10,8 @@ from PySide6.QtWidgets import QApplication, QLabel, QToolButton
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from hotspot_editor import EditorWindow, HotspotContentDialog  # noqa: E402
-from hotspot_model import HOTSPOT_MESSAGE_MAX_CHARS, Hotspot, PausePoint, SupportItem  # noqa: E402
+from anna.hotspot_editor import EditorWindow, HotspotContentDialog  # noqa: E402
+from anna.hotspot_model import HOTSPOT_MESSAGE_MAX_CHARS, Hotspot, PausePoint, SupportItem  # noqa: E402
 
 
 def _app() -> QApplication:

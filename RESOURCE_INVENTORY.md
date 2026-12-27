@@ -1,6 +1,6 @@
 # ANNA Resource Inventory
 
-This document describes the main resources distributed with ANNA 1.0.0 and their licensing status.
+This document describes the main resources distributed with ANNA 1.0.1 and their licensing status.
 
 ## Software and documentation license
 
@@ -14,9 +14,9 @@ This license applies to the ANNA source code and original documentation unless o
 
 | Path / resource | Type | Use | Source | Author / origin | License or terms | Status |
 |---|---|---|---|---|---|---|
-| `demo_project/videos/VID_20260906_121554.mp4` | Video | Washing Hands demonstration project | Original video | ANNA authors | CC BY 4.0 | Distributable |
-| `demo_project/videos/VID_20260906_121715.mp4` | Video | Washing Hands demonstration project | Original video | ANNA authors | CC BY 4.0 | Distributable |
-| Soap image used as a visual support | Image | Washing Hands demonstration project | Generated specifically for ANNA using OpenAI image generation | AI-generated using OpenAI image generation | Distributed as part of the ANNA demonstration materials | Distributable |
+| `anna/demo_project/videos/VID_20260906_121554.mp4` | Video | Washing Hands demonstration project | Original video | ANNA authors | CC BY 4.0 | Distributable |
+| `anna/demo_project/videos/VID_20260906_121715.mp4` | Video | Washing Hands demonstration project | Original video | ANNA authors | CC BY 4.0 | Distributable |
+| `anna/assets/supports/images/support_85c3b242f5bd4db49e9c6d543860c8cc.png` | Image | SOAP support in Washing Hands | Video 1 frame at 00:07.267 | Generated with OpenAI | CC BY 4.0 to the extent that applicable rights are held by the ANNA author | Made available under the stated terms |
 | Hotspot tool icons | Generated icons | Select/move, edit, delete, rectangle, and ellipse tools | Generated at runtime using `QPainter` in `hotspot_editor.py` | ANNA authors | Same license as the ANNA source code | Distributable |
 | Mode-switching icons | Generated icons | Entering User mode and returning to Professional mode | Generated at runtime using `QPainter` in `hotspot_editor.py` | ANNA authors | Same license as the ANNA source code | Distributable |
 | Playback icons | Standard Qt resources | Video play, pause, and stop controls | `QStyle.StandardPixmap` | The Qt Company and contributors | Applicable Qt/PySide6 licensing terms | Distributable subject to the Qt license |
@@ -25,7 +25,7 @@ This license applies to the ANNA source code and original documentation unless o
 
 The two videos included in the Washing Hands demonstration project were created by the ANNA authors and are distributed under the Creative Commons Attribution 4.0 International (CC BY 4.0) license, separately from the GPL license covering the software.
 
-The soap image used as a visual support was generated using OpenAI image generation specifically for the ANNA demonstration project. Its origin is explicitly documented to distinguish it from both the GPL-licensed software and the videos created by the ANNA authors.
+**SOAP support image.** Generated with OpenAI using a frame from Video 1 of the *Washing Hands* demonstration project (00:07.267) as the visual basis. Made available under CC BY 4.0 to the extent that applicable rights are held by the ANNA author.
 
 The interface icons do not depend on external image files: they are either generated using ANNA's own code or obtained at runtime from standard Qt resources.
 

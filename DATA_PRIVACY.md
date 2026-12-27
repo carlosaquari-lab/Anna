@@ -1,26 +1,34 @@
-# Privacidad y estructura de datos de ANNA
+# ANNA data privacy and structure
 
-Este documento resume cómo ANNA separa proyectos, participantes y sesiones de investigación.
+This document summarizes how ANNA separates projects, participants, and research sessions.
 
-## Proyecto
+## Project
 
-El archivo JSON del proyecto describe el material de trabajo: vídeos, pausas temporales, hotspots, apoyos, estilos, tiempos, audios e imágenes asociados al proyecto. No debe guardar participantes, selección activa de participante, sesiones, métricas históricas ni datos clínicos.
+The project JSON file describes the working materials: videos, timed pauses, hotspots, supports, styles, timing information, audio, and images associated with the project. It must not store participants, the active participant selection, sessions, historical metrics, or clinical data.
 
-Los recursos creados o importados dentro de ANNA se guardan como rutas relativas al entorno del proyecto cuando es posible. Si un vídeo procede de una ubicación externa, debe tratarse como recurso local del profesional y no incluirse en exportaciones de investigación.
+Resources created or imported in ANNA are stored as paths relative to the project environment whenever possible. If a video comes from an external location, it must be treated as a local resource belonging to the professional and must not be included in research exports.
 
-## Participantes
+## Participants
 
-Los participantes se guardan localmente en `anna_data/users.csv`. El identificador interno estable es `id`; el nombre visible se guarda en `name`; `active` permite archivar o reactivar. Los campos heredados `notes` y `group` se conservan solo por compatibilidad con CSV antiguos, no se muestran en la interfaz ni se rellenan automáticamente.
+Participants are stored locally in `anna_data/users.csv`. The stable internal identifier is `id`; the visible name is stored in `name`; `active` allows a participant to be archived or reactivated. The legacy `notes` and `group` fields are retained only for compatibility with older CSV files; they are not displayed in the interface or populated automatically.
 
-Las preferencias locales de idioma se guardan en `anna_data/preferences.json`.
+## Language preferences
 
-Para mantener compatibilidad, cuando `anna_data` todavía no existe ANNA puede copiar desde `emma_data` o `lola_data` un `preferences.json` válido y un `users.csv` con cabecera válida. Las carpetas legacy nunca se borran ni se mueven automáticamente. Si la carpeta canónica ya existe, `anna_data` es autoritativa: no se fusionan ni sobrescriben archivos y cualquier conflicto se registra como advertencia técnica. En la aplicación empaquetada, una raíz `%LOCALAPPDATA%\Emma` preexistente se copia una sola vez a `%LOCALAPPDATA%\ANNA` si esta última todavía no existe; la raíz legacy se conserva intacta.
+| How ANNA runs on Windows | Preferences file |
+|---|---|
+| Standalone `ANNA.exe` | `%LOCALAPPDATA%\ANNA\preferences.json` |
+| From a source checkout | `anna_data/preferences.json` under the repository root |
+| Installed from the Python wheel | `%LOCALAPPDATA%\ANNA\anna_data\preferences.json` |
 
-ANNA no solicita diagnóstico, dirección, teléfono, correo, fecha de nacimiento, documento de identidad, historia clínica ni notas clínicas libres.
+If the standalone executable's preferences file is missing or invalid, ANNA can recover a valid copy from the old data location beside `ANNA.exe`. A valid file at the new location takes precedence. Recovery preserves the old file.
 
-## Sesiones
+For compatibility, when `anna_data` does not yet exist, ANNA may copy a valid `preferences.json` and a `users.csv` with a valid header from `emma_data` or `lola_data`. Legacy folders are never deleted or moved automatically. If the canonical folder already exists, `anna_data` is authoritative: files are neither merged nor overwritten, and any conflict is recorded as a technical warning. In the packaged application, a pre-existing `%LOCALAPPDATA%\Emma` root is copied once to `%LOCALAPPDATA%\ANNA` if the latter does not yet exist; the legacy root is preserved unchanged.
 
-Cada sesión de investigación se guarda en:
+ANNA does not request a diagnosis, address, telephone number, email address, date of birth, identity document, medical history, or free-form clinical notes.
+
+## Sessions
+
+Each research session is stored in:
 
 ```text
 results/
@@ -31,20 +39,20 @@ results/
       summary.json
 ```
 
-`session_id` se genera de forma técnica y no incluye nombres de participantes. La sesión guarda el participante de esa sesión o la condición anónima, eventos, tiempos, vídeos, pausas, hotspots, apoyos, marcas profesionales, resumen descriptivo y versión de esquema.
+`session_id` is generated automatically and does not include participant names. The session stores the participant for that session or its anonymous status, events, timing information, videos, pauses, hotspots, supports, professional annotations, a descriptive summary, and the schema version.
 
-Las sesiones no deben contener rutas absolutas del equipo, información clínica no solicitada, datos de otros participantes, selección global de la aplicación ni copias completas del proyecto.
+Sessions must not contain absolute paths from the computer, unsolicited clinical information, data from other participants, the application's global selection, or complete copies of the project.
 
-## Exportaciones
+## Exports
 
-La exportación local completa puede incluir `participant_id` y `participant_name`. La exportación anonimizada conserva `participant_id` y excluye los nombres visibles (`participant_name`, `user_name`). Los campos heredados `notes` y `group` se excluyen de las exportaciones.
+The complete local export may include `participant_id` and `participant_name`. The anonymized export retains `participant_id` and excludes visible names (`participant_name`, `user_name`). The legacy `notes` and `group` fields are excluded from exports.
 
-Antes de escribir CSV, los valores que parecen rutas absolutas personales se sustituyen por un valor vacío. La codificación usada es UTF-8.
+Before CSV files are written, values that appear to be personal absolute paths are replaced with an empty value. UTF-8 encoding is used.
 
-## Logs técnicos
+## Technical logs
 
-`results/editor_hotspots_log.jsonl` es un log técnico de depuración y uso interno. No forma parte de los resultados de investigación y no debe presentarse como datos de sesión. Los logs técnicos no deben incluir participantes ni rutas completas salvo en un contexto de depuración estrictamente local.
+`results/editor_hotspots_log.jsonl` is a technical log for debugging and internal use. It is not part of the research results and must not be presented as session data. Technical logs must not include participants or complete paths except in a strictly local debugging context.
 
-## Limitaciones conocidas
+## Known limitations
 
-Los proyectos antiguos, incluidos los creados con Lola, pueden contener rutas externas de vídeo si fueron creados antes de aplicar estas reglas. En ese caso, ANNA debe poder abrirlos por compatibilidad, pero las exportaciones de investigación deben evitar publicar esas rutas.
+Older projects, including those created with Lola, may contain external video paths if they were created before these rules were applied. In that case, ANNA must be able to open them for compatibility, but research exports must avoid disclosing those paths.

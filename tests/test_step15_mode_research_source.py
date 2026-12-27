@@ -1,7 +1,9 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / 'hotspot_editor.py').read_text(encoding='utf-8')
+SOURCE = (ROOT / 'anna' / 'hotspot_editor.py').read_text(encoding='utf-8')
 
 
 def test_research_toolbar_logic_is_present_without_legacy_menu_assumptions():

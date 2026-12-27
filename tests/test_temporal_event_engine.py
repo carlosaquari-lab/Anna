@@ -1,6 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from dataclasses import dataclass
 
-from temporal_event_engine import (
+from anna.temporal_event_engine import (
     POST_EVENT_MARGIN_MS,
     PlaybackMode,
     continue_position,

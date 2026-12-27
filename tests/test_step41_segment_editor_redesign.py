@@ -1,10 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from pathlib import Path
 
 import pytest
 from PySide6.QtWidgets import QApplication
 
-from hotspot_editor import EditorWindow
-from hotspot_model import PausePoint, VideoEntry
+from anna.hotspot_editor import EditorWindow
+from anna.hotspot_model import PausePoint, VideoEntry
 
 
 def app() -> QApplication:

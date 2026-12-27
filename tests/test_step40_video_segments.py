@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 import json
 from pathlib import Path
 
@@ -5,10 +7,10 @@ import pytest
 from PySide6.QtWidgets import QApplication
 from PySide6.QtMultimedia import QMediaPlayer
 
-from hotspot_editor import EditorWindow
-from hotspot_model import PausePoint, VideoEntry, default_project, serialize_project, videos_from_project_payload
-from playback_controller import PlaybackController
-from research_session import ResearchSessionManager
+from anna.hotspot_editor import EditorWindow
+from anna.hotspot_model import PausePoint, VideoEntry, default_project, serialize_project, videos_from_project_payload
+from anna.playback_controller import PlaybackController
+from anna.research_session import ResearchSessionManager
 
 
 def app() -> QApplication:

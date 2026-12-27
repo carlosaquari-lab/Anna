@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 
 import os
 import pytest
@@ -12,8 +14,8 @@ except (ImportError, ModuleNotFoundError):
         allow_module_level=True,
     )
 
-from hotspot_editor import EditorWindow
-from playback_controller import PlaybackController
+from anna.hotspot_editor import EditorWindow
+from anna.playback_controller import PlaybackController
 
 @pytest.mark.qt_integration
 def test_editor_window_starts_with_expected_controller_and_layout():

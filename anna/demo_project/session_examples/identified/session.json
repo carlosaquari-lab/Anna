@@ -1,0 +1,16 @@
+{
+  "session_id": "20261226_003328_570553_d4ba52a1",
+  "started_at": "2026-12-25T23:33:28.572+00:00",
+  "project_id": "anna-interactive-video",
+  "project_name": "Video 1",
+  "video_id": "video-1",
+  "schema_version": 2,
+  "video_name": "Video 1",
+  "user_id": "1",
+  "user_name": "Demo Participant",
+  "session_type": "participant",
+  "is_anonymous": false,
+  "status": "completed",
+  "finished_at": "2026-12-25T23:34:28.780+00:00",
+  "duration_ms": 60208
+}

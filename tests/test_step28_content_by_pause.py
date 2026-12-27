@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 import sys
@@ -8,9 +10,9 @@ from PySide6.QtWidgets import QApplication, QToolButton
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from hotspot_editor import EditorWindow  # noqa: E402
-from hotspot_model import Hotspot, PausePoint, SupportItem  # noqa: E402
-from temporal_event_engine import PlaybackMode  # noqa: E402
+from anna.hotspot_editor import EditorWindow  # noqa: E402
+from anna.hotspot_model import Hotspot, PausePoint, SupportItem  # noqa: E402
+from anna.temporal_event_engine import PlaybackMode  # noqa: E402
 
 
 def _app() -> QApplication:
@@ -41,7 +43,7 @@ def test_pause_activation_cleans_and_rebuilds_only_its_own_content(monkeypatch) 
     try:
         monkeypatch.setattr(window.player, "setPosition", lambda _value: None)
         monkeypatch.setattr(window.player, "play", lambda: None)
-        monkeypatch.setattr("hotspot_editor.QTimer.singleShot", lambda _ms, callback: callbacks.append(callback))
+        monkeypatch.setattr("anna.hotspot_editor.QTimer.singleShot", lambda _ms, callback: callbacks.append(callback))
 
         pause_1 = PausePoint(
             "pause-1",

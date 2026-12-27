@@ -1,8 +1,10 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from PySide6.QtWidgets import QApplication, QDialog
 
-import hotspot_editor
-from hotspot_editor import EditorWindow
-from hotspot_model import Hotspot, PausePoint, SupportItem, videos_from_project_payload
+from anna import hotspot_editor
+from anna.hotspot_editor import EditorWindow
+from anna.hotspot_model import Hotspot, PausePoint, SupportItem, videos_from_project_payload
 
 
 def app() -> QApplication:

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 import sys
@@ -9,9 +11,9 @@ from PySide6.QtWidgets import QApplication
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import hotspot_editor  # noqa: E402
-from hotspot_editor import EditorWindow, HotspotContentDialog, hotspot_shape_icon  # noqa: E402
-from hotspot_model import HOTSPOT_PALETTE, Hotspot, PausePoint, pixel_to_normalized  # noqa: E402
+from anna import hotspot_editor  # noqa: E402
+from anna.hotspot_editor import EditorWindow, HotspotContentDialog, hotspot_shape_icon  # noqa: E402
+from anna.hotspot_model import HOTSPOT_PALETTE, Hotspot, PausePoint, pixel_to_normalized  # noqa: E402
 
 
 def test_editor_window_constructs_with_five_tools_and_closes_cleanly():
@@ -167,8 +169,8 @@ def test_continue_does_not_skip_second_pause_after_first_pause():
         _pump(app)
 
 def test_close_temporal_distances_merge_and_500_ms_events_remain_distinct():
-    from hotspot_model import add_hotspot_to_time
-    from playback_controller import PlaybackController
+    from anna.hotspot_model import add_hotspot_to_time
+    from anna.playback_controller import PlaybackController
 
     for distance in (50, 100, 200, 250):
         pauses = []

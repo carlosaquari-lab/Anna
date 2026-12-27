@@ -1,22 +1,25 @@
 # -*- mode: python ; coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from PyInstaller.utils.hooks import collect_submodules
 
 
 app_name = "ANNA"
-distribution_name = "ANNA-1.0.0-Windows"
+distribution_name = "ANNA-1.0.1-Windows"
 
 datas = [
     ("anna/assets", "assets"),
     ("anna/demo_project", "demo_project"),
     ("LICENSE", "."),
     ("PACKAGE_README.txt", "."),
+    ("ANNA-1.0.1-Windows-Quick-Guide.pdf", "."),
+    ("RESOURCE_INVENTORY.md", "."),
     ("THIRD_PARTY_NOTICES.txt", "."),
     ("licenses", "licenses"),
 ]
 
 a = Analysis(
-    ["hotspot_editor.py"],
+    ["packaging/pyinstaller_entry.py"],
     pathex=[],
     binaries=[],
     datas=datas,

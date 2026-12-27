@@ -1,6 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from pathlib import Path
 
-SOURCE = (Path(__file__).resolve().parents[1] / "hotspot_editor.py").read_text(encoding="utf-8")
+SOURCE = (Path(__file__).resolve().parents[1] / "anna" / "hotspot_editor.py").read_text(encoding="utf-8")
 
 
 def test_mode_button_uses_generated_icons_and_changes_mode():

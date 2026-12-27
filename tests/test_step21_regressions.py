@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 import os
@@ -7,9 +9,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication
 
-from hotspot_editor import EditorWindow
-from hotspot_model import Hotspot, PausePoint, SupportItem
-from research_session import ResearchSessionManager
+from anna.hotspot_editor import EditorWindow
+from anna.hotspot_model import Hotspot, PausePoint, SupportItem
+from anna.research_session import ResearchSessionManager
 
 
 def app() -> QApplication:

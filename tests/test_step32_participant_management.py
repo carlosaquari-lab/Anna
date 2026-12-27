@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 import sys
@@ -9,9 +11,9 @@ from PySide6.QtWidgets import QApplication
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import hotspot_editor  # noqa: E402
-from hotspot_editor import EditorWindow  # noqa: E402
-from users_manager import UsersManager  # noqa: E402
+from anna import hotspot_editor  # noqa: E402
+from anna.hotspot_editor import EditorWindow  # noqa: E402
+from anna.users_manager import UsersManager  # noqa: E402
 
 
 def _app() -> QApplication:
@@ -113,7 +115,17 @@ def test_participant_manager_uses_visible_names_stable_codes_archive_and_legacy_
     assert not reloaded.is_active_user(first_id)
     assert first_id not in reloaded.sorted_participant_ids()
     assert first_id in reloaded.sorted_participant_ids(show_archived=True)
-    assert reloaded.participant_display_name(first_id).endswith("(archivado)")
+    from anna.localization import current_language, set_language
+
+    original_language = current_language()
+    before = csv_path.read_bytes()
+    try:
+        for language, suffix in (("en-US", "(archived)"), ("es", "(archivado)")):
+            set_language(language)
+            assert reloaded.participant_display_name(first_id).endswith(suffix)
+        assert csv_path.read_bytes() == before
+    finally:
+        set_language(original_language)
 
     reloaded.reactivate_user(first_id)
     assert reloaded.is_active_user(first_id)
